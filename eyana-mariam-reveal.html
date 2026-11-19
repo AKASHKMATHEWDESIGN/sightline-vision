@@ -951,11 +951,11 @@ function renderStill() { render(state.ended || !state.started ? DUR : state.t); 
 const A = { ctx: null, muted: false, session: null };
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 
-function initAudio() {
-  if (A.ctx) return A.ctx;
+function initAudio(given) {
+  if (A.ctx && !given) return A.ctx;
   const AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) return null;
-  const ac = new AC({ latencyHint: 'interactive' });
+  if (!AC && !given) return null;
+  const ac = given || new AC({ latencyHint: 'interactive' });
   A.ctx = ac;
   const master = ac.createGain(); master.gain.value = 0.85;
   const comp = ac.createDynamicsCompressor();
@@ -1332,6 +1332,30 @@ updatePlayUI();
 updateMuteIcon();
 setAspect(new URLSearchParams(location.search).get('ar') === '9x16' ? 'portrait' : 'landscape');
 if (portrait) { ar169.setAttribute('aria-pressed', 'false'); ar916.setAttribute('aria-pressed', 'true'); }
+
+// offline export hook (frame-accurate rendering + offline audio mixdown)
+window.__reveal = {
+  ready: fontsPromise,
+  setAspect: a => chooseAspect(a),
+  render: t => render(t),
+  async audioWav(sr = 48000) {
+    const off = new OfflineAudioContext(2, Math.ceil(sr * (DUR + 0.5)), sr);
+    const saved = { ...A }; A.ctx = null; A.muted = false;
+    initAudio(off); startSession(0.02);
+    const buf = await off.startRendering();
+    Object.keys(A).forEach(k => delete A[k]); Object.assign(A, saved);
+    const n = buf.length, out = new DataView(new ArrayBuffer(44 + n * 4));
+    const w = (o, str) => [...str].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+    w(0, 'RIFF'); out.setUint32(4, 36 + n * 4, true); w(8, 'WAVEfmt '); out.setUint32(16, 16, true);
+    out.setUint16(20, 1, true); out.setUint16(22, 2, true); out.setUint32(24, sr, true); out.setUint32(28, sr * 4, true);
+    out.setUint16(32, 4, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, n * 4, true);
+    const L = buf.getChannelData(0), R = buf.getChannelData(1);
+    for (let i = 0; i < n; i++) { out.setInt16(44 + i * 4, clamp(L[i], -1, 1) * 32767, true); out.setInt16(46 + i * 4, clamp(R[i], -1, 1) * 32767, true); }
+    let bin = ''; const u8 = new Uint8Array(out.buffer);
+    for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    return btoa(bin);
+  },
+};
 
 // debug / thumbnail hook: ?t=7.5 renders a still at that time
 const qt = parseFloat(new URLSearchParams(location.search).get('t'));
