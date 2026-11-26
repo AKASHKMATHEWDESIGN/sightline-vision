@@ -1123,7 +1123,7 @@ function render(t) {
 function renderStill() { render(state.ended || !state.started ? DUR : state.t); }
 
 /* =========================================================
-   AUDIO — music box lullaby, pads, chimes (Web Audio)
+   AUDIO — harp, felt piano, flute & strings (Web Audio)
    ========================================================= */
 const A = { ctx: null, muted: false, session: null };
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
@@ -1142,18 +1142,18 @@ function initAudio(given) {
   comp.connect(monitor); monitor.connect(ac.destination);
   if (ac.createMediaStreamDestination) { A.recDest = ac.createMediaStreamDestination(); comp.connect(A.recDest); }
   const rev = ac.createConvolver();
-  const len = Math.floor(ac.sampleRate * 4.5), buf = ac.createBuffer(2, len, ac.sampleRate);
+  const len = Math.floor(ac.sampleRate * 5.5), buf = ac.createBuffer(2, len, ac.sampleRate);
   for (let ch = 0; ch < 2; ch++) {
     const d = buf.getChannelData(ch);
-    for (let i = 0; i < len; i++) { const x = i / len; d[i] = (Math.random() * 2 - 1) * Math.pow(1 - x, 3.2) * (x < 0.004 ? x / 0.004 : 1); }
+    for (let i = 0; i < len; i++) { const x = i / len; d[i] = (Math.random() * 2 - 1) * Math.pow(1 - x, 2.6) * (x < 0.004 ? x / 0.004 : 1); }
   }
   rev.buffer = buf;
-  const revIn = ac.createGain(), revOut = ac.createGain(); revOut.gain.value = 0.85;
+  const revIn = ac.createGain(), revOut = ac.createGain(); revOut.gain.value = 0.8;
   revIn.connect(rev); rev.connect(revOut); revOut.connect(master);
-  const dlIn = ac.createGain(), dl = ac.createDelay(1.5); dl.delayTime.value = 0.375;
-  const fb = ac.createGain(); fb.gain.value = 0.34;
-  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3400;
-  const dlOut = ac.createGain(); dlOut.gain.value = 0.32;
+  const dlIn = ac.createGain(), dl = ac.createDelay(1.5); dl.delayTime.value = 0.4;
+  const fb = ac.createGain(); fb.gain.value = 0.25;
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200;
+  const dlOut = ac.createGain(); dlOut.gain.value = 0.2;
   dlIn.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(dlOut); dlOut.connect(master); dlOut.connect(revIn);
   Object.assign(A, { master, monitor, revIn, dlIn });
   return ac;
@@ -1172,128 +1172,215 @@ function stopSession() {
   A.session = null;
 }
 
+const harpCache = new Map();
+function harpBuffer(ac, midi) {
+  const key = midi + '@' + ac.sampleRate;
+  if (harpCache.has(key)) return harpCache.get(key);
+  // Karplus–Strong plucked string
+  const sr = ac.sampleRate, f = mtof(midi), N = Math.max(2, Math.round(sr / f));
+  const len = Math.floor(sr * 3.4), buf = ac.createBuffer(1, len, sr), d = buf.getChannelData(0);
+  const ring = new Float32Array(N);
+  const rnd = mulberry32(midi * 977);
+  for (let i = 0; i < N; i++) ring[i] = rnd() * 2 - 1;
+  for (let p = 0; p < 3; p++) for (let i = 0; i < N; i++) ring[i] = (ring[i] + ring[(i + 1) % N]) * 0.5; // soft (finger) pluck
+  const decay = Math.pow(0.002, 1 / (f * 3.0));
+  let idx = 0;
+  for (let i = 0; i < len; i++) {
+    const a = ring[idx], b = ring[(idx + 1) % N];
+    d[i] = a;
+    ring[idx] = (a + b) * 0.5 * decay;
+    idx = (idx + 1) % N;
+  }
+  let peak = 0; for (let i = 0; i < len; i++) peak = Math.max(peak, Math.abs(d[i]));
+  const k = peak > 0 ? 1 / peak : 1;
+  for (let i = 0; i < len; i++) d[i] *= k * (i < 64 ? i / 64 : 1);
+  harpCache.set(key, buf);
+  return buf;
+}
+
 function startSession(T0) {
   stopSession();
   const ac = A.ctx;
   const s = { T0, nodes: [], out: ac.createGain(), rev: ac.createGain(), dly: ac.createGain() };
   s.out.connect(A.master); s.rev.connect(A.revIn); s.dly.connect(A.dlIn);
-  for (const g of [s.out, s.rev, s.dly]) { g.gain.setValueAtTime(1, T0 + DUR - 1.4); g.gain.linearRampToValueAtTime(0.0001, T0 + DUR + 0.1); }
+  for (const g of [s.out, s.rev, s.dly]) { g.gain.setValueAtTime(1, T0 + DUR - 2.2); g.gain.linearRampToValueAtTime(0.0001, T0 + DUR + 0.1); }
   A.session = s;
   const panner = p => { if (ac.createStereoPanner) { const n = ac.createStereoPanner(); n.pan.value = p; return n; } return ac.createGain(); };
+  const route = (node, pan, revAmt, dlyAmt = 0) => {
+    const pn = panner(pan); node.connect(pn); pn.connect(s.out);
+    if (revAmt) { const r = ac.createGain(); r.gain.value = revAmt; node.connect(r); r.connect(s.rev); }
+    if (dlyAmt) { const q = ac.createGain(); q.gain.value = dlyAmt; node.connect(q); q.connect(s.dly); }
+  };
+  // shared breath noise for the flute
+  const nlen = Math.floor(ac.sampleRate * 2), nb = ac.createBuffer(1, nlen, ac.sampleRate), nd = nb.getChannelData(0);
+  for (let i = 0; i < nlen; i++) nd[i] = Math.random() * 2 - 1;
 
-  const chime = (time, midi, vel, decay = 2.6, pan = 0, revAmt = 0.55, dlyAmt = 0.22) => {
+  /* ---- instruments ---- */
+  const harp = (time, midi, vel = 0.5, pan = 0) => {
+    const src = ac.createBufferSource(); src.buffer = harpBuffer(ac, midi);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2600; lp.Q.value = 0.3;
+    const g = ac.createGain(); g.gain.value = vel * 0.2;
+    src.connect(lp); lp.connect(g); route(g, pan, 0.7, 0.12);
+    src.start(T0 + time); s.nodes.push(src);
+  };
+  const roll = (time, notes, step = 0.09, vel = 0.45, pan0 = -0.3) =>
+    notes.forEach((m, i) => harp(time + i * step, m, vel * (1 - i * 0.04), pan0 + i * (0.6 / Math.max(1, notes.length - 1))));
+
+  const piano = (time, midi, vel = 0.4, dur = 3.6, pan = 0) => {
     const when = T0 + time, f = mtof(midi);
-    const vg = ac.createGain(), pn = panner(pan);
-    vg.connect(pn); pn.connect(s.out);
-    const rs = ac.createGain(); rs.gain.value = revAmt; vg.connect(rs); rs.connect(s.rev);
-    const ds = ac.createGain(); ds.gain.value = dlyAmt; vg.connect(ds); ds.connect(s.dly);
-    for (const [ratio, amp, dm] of [[1, 1, 1], [1.0028, 0.35, 0.9], [2, 0.2, 0.5], [3, 0.06, 0.3], [5.43, 0.07, 0.11], [8.9, 0.025, 0.05]]) {
-      const fr = f * ratio; if (fr > 16000) continue;
-      const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = fr;
-      const g = ac.createGain(), end = when + Math.max(0.08, decay * dm);
-      g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(amp * vel * 0.32, when + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, end);
-      o.connect(g); g.connect(vg); o.start(when); o.stop(end + 0.05); s.nodes.push(o);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.Q.value = 0.2;
+    lp.frequency.setValueAtTime(Math.min(3200, f * 5), when);
+    lp.frequency.exponentialRampToValueAtTime(Math.max(220, f * 1.3), when + 1.4);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(vel * 0.2, when + 0.012);
+    g.gain.exponentialRampToValueAtTime(vel * 0.09, when + 0.5);
+    g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    lp.connect(g); route(g, pan, 0.55);
+    for (const [type, mul, amp, det] of [['triangle', 1, 1, 0], ['sine', 1, 0.6, 4], ['sine', 2, 0.18, -3]]) {
+      const o = ac.createOscillator(); o.type = type; o.frequency.value = f * mul; o.detune.value = det;
+      const og = ac.createGain(); og.gain.value = amp;
+      o.connect(og); og.connect(lp); o.start(when); o.stop(when + dur + 0.05); s.nodes.push(o);
     }
   };
-  const pad = (t0, t1, midis, level, att = 2.2, rel = 2.0, cutoff = 1100) => {
-    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = cutoff; lp.Q.value = 0.4;
+
+  const flute = (time, midi, dur, vel = 0.5, pan = 0.08) => {
+    const when = T0 + time, f = mtof(midi), end = when + dur;
     const g = ac.createGain();
-    g.gain.setValueAtTime(0, T0 + t0); g.gain.linearRampToValueAtTime(level, T0 + t0 + att);
-    g.gain.setValueAtTime(level, T0 + t1 - rel); g.gain.linearRampToValueAtTime(0, T0 + t1);
-    lp.connect(g); g.connect(s.out);
-    const rs = ac.createGain(); rs.gain.value = 0.7; g.connect(rs); rs.connect(s.rev);
-    const lfo = ac.createOscillator(); lfo.frequency.value = 0.12;
-    const lg = ac.createGain(); lg.gain.value = 260; lfo.connect(lg); lg.connect(lp.frequency);
-    lfo.start(T0 + t0); lfo.stop(T0 + t1 + 0.1); s.nodes.push(lfo);
-    midis.forEach((m, i) => { for (const det of [-7, 6]) {
-      const o = ac.createOscillator(); o.type = i === 0 ? 'sine' : 'triangle'; o.frequency.value = mtof(m); o.detune.value = det;
-      o.connect(lp); o.start(T0 + t0); o.stop(T0 + t1 + 0.1); s.nodes.push(o);
-    } });
+    g.gain.setValueAtTime(0, when);
+    g.gain.linearRampToValueAtTime(vel * 0.11, when + 0.22);
+    g.gain.setValueAtTime(vel * 0.11, Math.max(when + 0.22, end - 0.4));
+    g.gain.linearRampToValueAtTime(0, end + 0.12);
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(4200, f * 4); lp.Q.value = 0.3;
+    lp.connect(g); route(g, pan, 0.75, 0.08);
+    const vib = ac.createOscillator(); vib.frequency.value = 4.8;
+    const vg = ac.createGain();
+    vg.gain.setValueAtTime(0, when); vg.gain.linearRampToValueAtTime(0, when + 0.35); vg.gain.linearRampToValueAtTime(f * 0.0045, when + 0.9);
+    vib.connect(vg);
+    for (const [type, mul, amp] of [['sine', 1, 1], ['triangle', 1, 0.12], ['sine', 2, 0.07]]) {
+      const o = ac.createOscillator(); o.type = type; o.frequency.value = f * mul;
+      vg.connect(o.frequency);
+      const og = ac.createGain(); og.gain.value = amp; o.connect(og); og.connect(lp);
+      o.start(when); o.stop(end + 0.2); s.nodes.push(o);
+    }
+    vib.start(when); vib.stop(end + 0.2); s.nodes.push(vib);
+    // breath
+    const ns = ac.createBufferSource(); ns.buffer = nb; ns.loop = true;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f * 1.5; bp.Q.value = 1.4;
+    const bg = ac.createGain();
+    bg.gain.setValueAtTime(0, when); bg.gain.linearRampToValueAtTime(vel * 0.022, when + 0.12);
+    bg.gain.linearRampToValueAtTime(vel * 0.008, when + 0.5); bg.gain.setValueAtTime(vel * 0.008, Math.max(when + 0.5, end - 0.3)); bg.gain.linearRampToValueAtTime(0, end + 0.1);
+    ns.connect(bp); bp.connect(bg); bg.connect(lp);
+    ns.start(when, Math.random()); ns.stop(end + 0.2); s.nodes.push(ns);
   };
-  const swell = (t0, t1, peak, f0, f1, tail = 0.45) => {
-    const len = Math.floor(ac.sampleRate * (t1 - t0 + tail + 0.2));
-    const b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-    const src = ac.createBufferSource(); src.buffer = b;
-    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9;
+  const melody = (t0, beat, seq, vel = 0.5) => { let t = t0; for (const [m, len] of seq) { if (m) flute(t, m, len * beat * 0.98, vel); t += len * beat; } };
+
+  // bowed strings (+ cello on the lowest note)
+  const strings = (t0, t1, midis, level = 0.5, att = 2.6, rel = 2.4) => {
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0, T0 + t0); g.gain.linearRampToValueAtTime(level * 0.0075, T0 + t0 + att);
+    g.gain.setValueAtTime(level * 0.0075, T0 + t1 - rel); g.gain.linearRampToValueAtTime(0, T0 + t1);
+    // two gentle low-pass stages keep the section dark and velvety
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 680; lp.Q.value = 0.2;
+    const lp2 = ac.createBiquadFilter(); lp2.type = 'lowpass'; lp2.frequency.value = 900; lp2.Q.value = 0.2;
+    lp.connect(lp2); lp2.connect(g); route(g, 0, 0.85);
+    const br = ac.createOscillator(); br.frequency.value = 0.09;
+    const brg = ac.createGain(); brg.gain.value = 160; br.connect(brg); brg.connect(lp.frequency);
+    br.start(T0 + t0); br.stop(T0 + t1 + 0.1); s.nodes.push(br);
+    const vib = ac.createOscillator(); vib.frequency.value = 4.6;
+    const vg = ac.createGain(); vg.gain.value = 7; vib.connect(vg);
+    vib.start(T0 + t0); vib.stop(T0 + t1 + 0.1); s.nodes.push(vib);
+    midis.forEach((m, i) => {
+      for (const det of [-9, 0, 8]) {
+        const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = mtof(m); o.detune.value = det;
+        vg.connect(o.detune);
+        const og = ac.createGain(); og.gain.value = i === 0 ? 1.4 : 1;
+        o.connect(og); og.connect(lp); o.start(T0 + t0); o.stop(T0 + t1 + 0.1); s.nodes.push(o);
+      }
+    });
+    // cello-like sine body an octave under the root
+    const c = ac.createOscillator(); c.type = 'sine'; c.frequency.value = mtof(midis[0] - 12);
+    const cg = ac.createGain();
+    cg.gain.setValueAtTime(0, T0 + t0); cg.gain.linearRampToValueAtTime(level * 0.06, T0 + t0 + att);
+    cg.gain.setValueAtTime(level * 0.06, T0 + t1 - rel); cg.gain.linearRampToValueAtTime(0, T0 + t1);
+    c.connect(cg); route(cg, 0, 0.3); c.start(T0 + t0); c.stop(T0 + t1 + 0.1); s.nodes.push(c);
+  };
+
+  // soft wind for the falling star
+  const wind = (t0, t1, peak, f0, f1) => {
+    const src = ac.createBufferSource(); src.buffer = nb; src.loop = true;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.7;
     bp.frequency.setValueAtTime(f0, T0 + t0); bp.frequency.exponentialRampToValueAtTime(f1, T0 + t1);
     const g = ac.createGain();
-    g.gain.setValueAtTime(0.0001, T0 + t0); g.gain.exponentialRampToValueAtTime(peak, T0 + t1); g.gain.exponentialRampToValueAtTime(0.0001, T0 + t1 + tail);
-    src.connect(bp); bp.connect(g); g.connect(s.out);
-    const rs = ac.createGain(); rs.gain.value = 0.8; g.connect(rs); rs.connect(s.rev);
-    src.start(T0 + t0); src.stop(T0 + t1 + tail + 0.2); s.nodes.push(src);
+    g.gain.setValueAtTime(0, T0 + t0); g.gain.linearRampToValueAtTime(peak, T0 + (t0 + t1) / 2); g.gain.linearRampToValueAtTime(0, T0 + t1);
+    src.connect(bp); bp.connect(g); route(g, 0, 0.9);
+    src.start(T0 + t0); src.stop(T0 + t1 + 0.1); s.nodes.push(src);
   };
-  const bloom = (time, midi, level, decay) => {
-    for (const [r, a] of [[1, 1], [2, 0.3]]) {
-      const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = mtof(midi) * r;
-      const g = ac.createGain();
-      g.gain.setValueAtTime(0, T0 + time); g.gain.linearRampToValueAtTime(level * a, T0 + time + 0.05); g.gain.exponentialRampToValueAtTime(0.0001, T0 + time + decay);
-      o.connect(g); g.connect(s.out);
-      const rs = ac.createGain(); rs.gain.value = 0.4; g.connect(rs); rs.connect(s.rev);
-      o.start(T0 + time); o.stop(T0 + time + decay + 0.05); s.nodes.push(o);
-    }
+
+  // broken-chord felt piano accompaniment
+  const beat = 0.8;
+  const accomp = (t0, t1, chord, vel = 0.32) => {
+    const pat = [0, 1, 2, 1, 3, 1];
+    for (let t = t0, i = 0; t < t1 - 0.05; t += beat, i++) piano(t, chord[pat[i % pat.length] % chord.length], vel * (i % 3 === 0 ? 1 : 0.75), 3.2, (i % 2 ? 0.2 : -0.2));
   };
-  const sparkle = (time, notes, step = 0.065, vel = 0.16) => notes.forEach((m, i) => chime(time + i * step, m, vel, 2.2, 0.6 - i * 0.24, 0.8, 0.35));
-  const melody = (t0, beat, seq, vel = 0.34) => { let t = t0; for (const [m, len] of seq) { if (m) chime(t, m, vel, 2.8, Math.sin(t) * 0.35); t += len * beat; } };
 
-  // D major. D5 74 E5 76 F#5 78 G5 79 A5 81 B5 83 C#6 85 D6 86 E6 88 F#6 90 A6 93 B6 95 D7 98
-  pad(0, 9.6, [50, 57, 64, 66], 0.028, 3.0, 1.8, 900);          // night: Dadd9
-  pad(8.4, 16.6, [47, 54, 62, 66], 0.026, 1.8, 1.8, 1000);      // Bm
-  pad(15.4, 23.6, [43, 50, 59, 62, 66], 0.024, 1.8, 1.8);       // Gmaj7
-  pad(22.4, 30.2, [45, 52, 61, 64], 0.026, 1.8, 1.8, 1300);     // A
-  pad(29.0, 37.6, [50, 57, 66, 69], 0.026, 1.6, 1.8);           // D
-  pad(36.4, 40.8, [43, 50, 59, 66], 0.024, 1.4, 1.4);           // Gmaj7
-  pad(39.6, DUR + 0.2, [50, 57, 64, 66, 69], 0.026, 1.4, 2.4);  // Dadd9
+  /* ---- score: D major, slow lullaby ----
+     D4 62 E4 64 F#4 66 G4 67 A4 69 B4 71 C#5 73 D5 74 E5 76 F#5 78 G5 79 A5 81 B5 83 D6 86 */
+  const D = [50, 57, 62, 66], Bm = [47, 54, 59, 62], Gc = [43, 50, 59, 62], Ac = [45, 52, 57, 61];
 
-  // Scene 1 — lullaby on the music box
-  melody(0.9, 0.62, [[81, 1], [78, 1], [86, 2], [83, 1], [81, 1]]);
-  sparkle(4.0, [86, 90, 93, 98], 0.09, 0.2);                    // N is written
-  chime(5.6, 93, 0.3, 3.2, 0.3);
-  melody(5.9, 0.62, [[78, 1], [76, 1], [74, 2]], 0.28);
-  chime(7.7, 90, 0.26, 2.8, 0, 0.7);                           // N settles
+  strings(0, 9.2, [50, 57, 62, 66], 0.8, 3.5, 1.8);
+  strings(8.2, 16.4, [47, 54, 62, 66], 0.85);
+  strings(15.4, 23.2, [43, 50, 59, 62, 66], 0.85);
+  strings(22.2, 30.4, [45, 52, 61, 64], 1.0);
+  strings(29.4, 37.4, [50, 57, 62, 66, 69], 1.1, 2.2);
+  strings(36.4, 41.4, [43, 50, 59, 62, 66], 0.9, 1.6, 1.6);
+  strings(40.2, DUR + 0.2, [50, 57, 62, 66, 69], 0.9, 1.6, 2.6);
 
-  // Scene 2 — the star falls
-  swell(8.8, 11.2, 0.09, 7000, 900, 1.6);
-  chime(9.0, 98, 0.22, 3.4, 0.4, 0.8);
-  sparkle(10.2, [88, 91, 95, 100], 0.09, 0.2);                 // y is written
-  melody(11.0, 0.62, [[83, 1], [81, 1], [78, 1], [81, 2]], 0.3);
-  bloom(13.4, 38, 0.24, 3.6);                                  // landing
-  chime(13.4, 74, 0.55, 4.5, 0); chime(13.4, 81, 0.42, 4.5, -0.2); chime(13.42, 86, 0.45, 4.8, 0.2);
-  chime(13.6, 93, 0.24, 2.8, 0.3, 0.7);                        // y settles
+  accomp(1.2, 8.4, D, 0.28);
+  accomp(8.4, 15.6, Bm, 0.3);
+  accomp(15.6, 22.4, Gc, 0.3);
+  accomp(22.4, 29.6, Ac, 0.3);
+  accomp(33.6, 36.8, D, 0.26);
+  accomp(36.8, 40.6, Gc, 0.24);
 
-  // Scene 3 — dawn garden grows
-  [74, 78, 81, 83, 86, 88].forEach((m, i) => chime(14.4 + i * 0.36, m, 0.24 + i * 0.02, 2.6, i % 2 ? 0.35 : -0.35));
-  melody(16.8, 0.62, [[86, 1], [83, 1], [81, 2]], 0.3);
-  sparkle(18.4, [90, 93, 97, 102], 0.09, 0.2);                 // h is written
-  melody(19.6, 0.62, [[81, 1], [83, 1], [86, 3]], 0.3);
-  chime(21.9, 95, 0.24, 2.8, -0.3, 0.7);                       // h settles
+  // Scene 1 — lullaby
+  melody(1.6, beat, [[69, 1.5], [74, 0.5], [78, 1], [76, 1], [74, 2]], 0.45);
+  roll(4.0, [62, 66, 69, 74, 78], 0.1, 0.5);                    // N is written
+  melody(6.0, beat, [[76, 1], [74, 1]], 0.38);
+  harp(7.7, 81, 0.35, 0.2);                                     // N settles
+
+  // Scene 2 — the falling star
+  [86, 83, 81, 78, 76, 74, 71, 69].forEach((m, i) => harp(8.9 + i * 0.11, m, 0.32 - i * 0.015, 0.4 - i * 0.1));
+  wind(8.8, 12.6, 0.012, 2400, 500);
+  roll(10.3, [59, 62, 66, 71, 74], 0.1, 0.48);                  // y is written
+  melody(10.0, beat, [[78, 1.5], [79, 0.5], [81, 1], [78, 1], [76, 2]], 0.45);
+  piano(13.4, 38, 0.5, 5.5, 0); piano(13.4, 50, 0.4, 5.5, 0);   // landing
+  harp(13.6, 78, 0.35, -0.2);                                   // y settles
+
+  // Scene 3 — the dawn garden
+  melody(16.0, beat, [[74, 1], [76, 1], [78, 2], [81, 1], [78, 1], [76, 2]], 0.47);
+  roll(18.4, [55, 59, 62, 67, 71], 0.1, 0.48);                  // h is written
+  harp(21.9, 79, 0.33, 0.25);                                   // h settles
 
   // Scene 4 — the rose opens
-  [76, 81, 85, 88, 90, 93, 95].forEach((m, i) => chime(22.3 + i * 0.3, m, 0.22 + i * 0.025, 2.4, i % 2 ? -0.3 : 0.3));
-  swell(23.2, 24.55, 0.11, 400, 5500);
-  bloom(24.6, 45, 0.24, 3.8);
-  chime(24.6, 73, 0.6, 5, 0); chime(24.6, 81, 0.46, 5, -0.25); chime(24.61, 85, 0.5, 5, 0.25); chime(24.63, 88, 0.36, 5, 0);
-  sparkle(25.0, [93, 95, 98, 100], 0.09, 0.18);                // a is written
-  melody(26.2, 0.62, [[88, 1], [85, 1], [81, 2]], 0.28);
-  chime(28.3, 97, 0.22, 3.0, 0.3, 0.8);                        // a settles
+  melody(22.6, beat, [[81, 2], [83, 1], [81, 1], [78, 2], [76, 1], [74, 1], [76, 2]], 0.5);
+  [57, 61, 64, 69, 73, 76, 81, 85].forEach((m, i) => harp(24.1 + i * 0.065, m, 0.34, -0.4 + i * 0.1));
+  roll(25.0, [57, 61, 64, 69], 0.12, 0.4, 0.1);                 // a is written
+  harp(28.3, 76, 0.32, -0.2);                                   // a settles
 
   // Finale — "We named her…"
-  chime(29.1, 74, 0.32, 4.2, 0, 0.8); chime(29.9, 81, 0.24, 4.0, 0.2, 0.8);
-  swell(30.6, 32.75, 0.10, 500, 6000);
-  [86, 90, 93, 98].forEach((m, i) => chime(30.6 + i * 0.5, m, 0.18 + i * 0.03, 2.6, -0.4 + i * 0.27));
-  bloom(32.8, 38, 0.3, 4.2);                                   // the name is complete
-  chime(32.8, 74, 0.8, 5.2, 0); chime(32.8, 81, 0.6, 5.2, -0.2); chime(32.81, 86, 0.7, 5.6, 0.2);
-  chime(32.82, 90, 0.5, 5.6, -0.35); chime(32.83, 93, 0.42, 5.6, 0.35);
-  [98, 95, 93, 90, 88, 86, 83, 81].forEach((m, i) => chime(33.2 + i * 0.21, m, 0.32 - i * 0.02, 2.8, Math.sin(i * 1.3) * 0.5, 0.6, 0.3));
-  sparkle(33.6, [100, 98, 95, 93, 90, 88], 0.065, 0.16);
-  bloom(M0, 45, 0.15, 3.2);                                    // MARIAM
-  chime(M0, 62, 0.55, 4.6, -0.1, 0.5, 0.15); chime(M0, 69, 0.42, 4.6, 0.1, 0.5, 0.15);
-  chime(M0 + 0.3, 78, 0.34, 3.6, 0.25); chime(M0 + 0.65, 81, 0.3, 3.6, -0.25); chime(M0 + 1.0, 86, 0.28, 3.8, 0.1);
-  chime(36.8, 98, 0.18, 3.6, 0.2, 0.8);                        // tagline
-  [95, 93, 90, 88, 86, 83, 81, 78, 76, 74].forEach((m, i) => chime(37.5 + i * 0.3, m, 0.26 - i * 0.012, 2.8, Math.cos(i * 1.7) * 0.55, 0.65, 0.3));
-  chime(40.6, 62, 0.4, 4.0, 0); chime(40.6, 69, 0.32, 4.0, -0.15); chime(40.62, 74, 0.36, 4.0, 0.15);
-  chime(40.65, 78, 0.28, 4.0, -0.3); chime(40.7, 86, 0.24, 4.0, 0.3);
-  chime(41.8, 93, 0.14, 3.0, 0.2, 0.9);
+  piano(29.2, 62, 0.3, 4.5, 0); piano(30.0, 66, 0.26, 4.5, 0.1); piano(30.8, 69, 0.24, 4.5, -0.1);
+  [62, 66, 69, 74, 78, 81, 86].forEach((m, i) => harp(31.6 + i * 0.17, m, 0.26 + i * 0.015, -0.4 + i * 0.13));
+  // the name is complete
+  [50, 57, 62, 66, 69, 74].forEach((m, i) => piano(32.8 + i * 0.03, m, 0.4, 6, (i - 2.5) * 0.12));
+  [62, 66, 69, 74, 78, 81, 86, 90].forEach((m, i) => harp(32.85 + i * 0.06, m, 0.38, -0.5 + i * 0.14));
+  melody(34.0, beat, [[78, 1.5], [76, 0.5], [74, 1], [69, 1], [74, 3]], 0.48);
+  piano(M0, 57, 0.3, 4.5, -0.1); piano(M0, 62, 0.28, 4.5, 0.1); // MARIAM
+  roll(36.8, [62, 66, 69, 74], 0.14, 0.32);                     // tagline
+  melody(39.0, beat, [[81, 1], [78, 1], [76, 1], [74, 3]], 0.4);
+  roll(40.6, [50, 57, 62, 66, 69, 74], 0.13, 0.42);              // resolve
+  piano(40.6, 38, 0.38, 6.5, 0); piano(40.62, 50, 0.3, 6.5, 0);
+  harp(42.6, 78, 0.22, 0.3);
 }
 
 /* =========================================================
