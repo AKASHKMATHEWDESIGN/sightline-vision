@@ -1,0 +1,25 @@
+{
+ "futures_date": "2026-11-20",
+ "differentials": {
+  "arabica_plantation_a_c_lb": [
+   15,
+   18
+  ],
+  "arabica_cherry_ab_c_lb": [
+   -25,
+   -30
+  ],
+  "robusta_parchment_ab_usd_t": [
+   1300,
+   1500
+  ],
+  "robusta_cherry_ab_usd_t": [
+   350,
+   415
+  ]
+ },
+ "ico_other_milds_c_lb": 324.63,
+ "ico_robusta_c_lb": 145.25,
+ "report_date": "2026-11-23",
+ "file": "attachment;filename=Ma_23-11-2026_Coffee Market Report _23_November 2026.pdf"
+}

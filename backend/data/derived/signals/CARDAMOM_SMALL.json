@@ -1,0 +1,264 @@
+{
+ "series_id": "CARDAMOM_SMALL",
+ "name": "Small Cardamom e-auction avg (Spices Board)",
+ "unit": "\u20b9/kg",
+ "status": "ok",
+ "as_of": "2026-11-28",
+ "last_price": 2873.4495,
+ "action": "ACCUMULATE",
+ "conviction": 63.9,
+ "raw_score": 63.9,
+ "evidence_coverage_pct": 100.0,
+ "target_entry_zone": [
+  2820.4916,
+  2873.4495
+ ],
+ "invalidation_stop": 2780.7731,
+ "atr14": 26.479,
+ "pillars": {
+  "technical": {
+   "score": 57.3,
+   "weight": 0.35,
+   "available": true,
+   "components": [
+    {
+     "name": "1-year percentile",
+     "value": 45.4,
+     "unit": "pct",
+     "score": 54.58167330677291,
+     "text": "Price sits at the 45th percentile of its 1-year range",
+     "source": "https://www.indianspices.com/marketing/price/domestic/daily-price-small.html"
+    },
+    {
+     "name": "RSI-14",
+     "value": 38.5,
+     "score": 78.82878430883702,
+     "text": "RSI-14 = 38.5",
+     "source": "https://www.indianspices.com/marketing/price/domestic/daily-price-small.html"
+    },
+    {
+     "name": "EMA 20/50/200 alignment",
+     "value": 1,
+     "score": 33.333333333333336,
+     "text": "Close 2,873.45 vs EMA20 2,935.47 / EMA50 3,006.60 / EMA200 2,943.28 (1/3 bullish)",
+     "source": "https://www.indianspices.com/marketing/price/domestic/daily-price-small.html"
+    },
+    {
+     "name": "Bollinger %B",
+     "value": 0.29,
+     "score": 71.01677200732478,
+     "text": "Bollinger %B = 0.29 (0 = lower band, 1 = upper)",
+     "source": "https://www.indianspices.com/marketing/price/domestic/daily-price-small.html"
+    },
+    {
+     "name": "ML 30-day median drift",
+     "value": 2.18,
+     "score": 64.45601473888779,
+     "text": "LightGBM median +2.18% by 2026-12-28 (80% band 2,680.36\u20133,226.04)",
+     "source": "model:forecaster"
+    }
+   ]
+  },
+  "supply": {
+   "score": 64.5,
+   "weight": 0.2,
+   "available": true,
+   "components": [
+    {
+     "name": "Arrival shock (7d vs 60d norm)",
+     "value": 0.8,
+     "score": 64.47784641697191,
+     "text": "Auction arrivals running at 0.80\u00d7 their 60-day norm",
+     "source": "https://www.indianspices.com/marketing/price/domestic/daily-price-small.html"
+    }
+   ]
+  },
+  "earth": {
+   "score": 88.3,
+   "weight": 0.2,
+   "available": true,
+   "components": [
+    {
+     "name": "30-day rainfall anomaly",
+     "value": -38.1,
+     "score": 81.75,
+     "text": "Idukki: 30-day rain 125.9 mm vs normal 203.5 mm (-38%)",
+     "source": "https://power.larc.nasa.gov/"
+    },
+    {
+     "name": "Root-zone soil wetness z",
+     "value": -2.06,
+     "score": 91.2,
+     "text": "Idukki: root-zone wetness 0.77 (z -2.06 vs same-date norm)",
+     "source": "https://power.larc.nasa.gov/"
+    },
+    {
+     "name": "16-day forecast rain vs normal",
+     "value": 0.12,
+     "score": 100.0,
+     "text": "Idukki: next 16 days 8 mm forecast vs 100 mm normal",
+     "source": "https://open-meteo.com/"
+    },
+    {
+     "name": "ENSO (ONI)",
+     "value": 2.46,
+     "score": 100.0,
+     "text": "ONI +2.46 (El Ni\u00f1o, 2026-09)",
+     "source": "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt"
+    },
+    {
+     "name": "Seismic (M5.5+ \u2264350 km, 30d)",
+     "value": 0,
+     "score": 50.0,
+     "text": "No M5.5+ quakes within 350 km of linked regions in 30 days",
+     "source": "https://earthquake.usgs.gov/earthquakes/feed/"
+    }
+   ]
+  },
+  "events": {
+   "score": 53.2,
+   "weight": 0.25,
+   "available": true,
+   "components": [
+    {
+     "name": "Recency-weighted event impact",
+     "value": 0.32,
+     "score": 53.215099659865174,
+     "text": "12 tagged events in 21 days, weighted impact +0.32 (scale \u22125\u2026+5)",
+     "source": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNMzFGQlU0OGlWcy1aY05OZ2JBVXoxUzhuYmZLOW5FTW5nRlpITEJlUkZfcW9UNTdtTkg4Z3lMTDcwMHpiUWo0dlJMTU9sR2k5cE9yTmdGOXh1M2ZyWl9TdDRQTHIxNzFtWmNGeE9hc25fd1hoSjlpZVllSGxVMG1QTmZlMjVabmE5U2ZrWEtWSG15TzNxWG0zeHV0bW95STNjUDBYVHlsTXNxSGlTak1nNkhtd0w2RkJENUdsZTM3TklxRnUtQ190N3haRjJmOXRM?oc=5"
+    }
+   ],
+   "headlines": [
+    {
+     "title": "Blasting till 11 pm triggered landslide that killed farmer in Idukki: DDMA report",
+     "impact": 2,
+     "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNMzFGQlU0OGlWcy1aY05OZ2JBVXoxUzhuYmZLOW5FTW5nRlpITEJlUkZfcW9UNTdtTkg4Z3lMTDcwMHpiUWo0dlJMTU9sR2k5cE9yTmdGOXh1M2ZyWl9TdDRQTHIxNzFtWmNGeE9hc25fd1hoSjlpZVllSGxVMG1QTmZlMjVabmE5U2ZrWEtWSG15TzNxWG0zeHV0bW95STNjUDBYVHlsTXNxSGlTak1nNkhtd0w2RkJENUdsZTM3TklxRnUtQ190N3haRjJmOXRM?oc=5",
+     "published": "2026-11-20"
+    },
+    {
+     "title": "International research team develops early warning system for landslides in Keralam\u2019s Idukki",
+     "impact": 2,
+     "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxOSUg4U2JzT3FKWG82Umw2a0EyWTctSG4wUlVNMWNXWmhFWUgtNEJFOF9GNmExTDRsd19QNDFXVFdYa0ZHR0hfT1lmLWN0YjJqOUpCZ09qa3ZvU1B3TUFYMmM3bUVsSmVKdTBTOVVYcHdEcUpvSkhQTHdjcnJ2U1FuQW43dVEwRmx1NkZHTGhuSkFsNW1UeEZlWnNaWjUxX2kwNnB3dndsZmRDdF95RHdHQmtwUHZfbTV5RGdVcGJBaHh3RGlnRmJQdWRLdXl5SGhTV1ZxVHVORWJTQjhqRHRpTnc2Y2pLOXVIaTgwZkd30gH0AUFVX3lxTE50VVh0MWtTUVJPVmhYR01qeE9xWFV3Qllwb3VaLTNQV191SVAwUTVpUlh4QWRGRFdENnhxZDB5UmhRaWFBSXF6VG56cE0yZ2drRWtFSHI3VkdLRjFWRUh2MEdqQTN6UEFjTXd1RHNpVzdsRXMtNE9XdHpoOENEQkdSVUI5bW9YUGU4VHNkU2dqNHNNNUFYbDJ3Rm9WYmswWldsZVdfQks1OERyWnh0MVZ3Wk51d3B2dmZMY25GVERfc213OHdTdlJpVWNBSUYyZGpPMUlEMFJyY2IxeHdzYjlFaXh5NnF4TUE5MlUxSnIwM2YtUU8?oc=5",
+     "published": "2026-11-21"
+    },
+    {
+     "title": "Indian cardamom prices firm as auctions ease, FOB New Delhi rises \u2014 CMB News",
+     "impact": 1,
+     "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxNbExCWlQ1czBMSUs3U2JBcF9PSm9oQ3JWYnpLM3N2ZUNmd01Uc2FsVVJsSFFaVUN0R044a3JsTnVxWjdlTHkzVV96OU9xMFltMm9TT0JTWUFOQWMwQmdJZlJOM0VqeENPajQtWTFuQ1VTcTQzTXNBTE85QnV1TlNERjdmcjBDWm5kZ3AyTTJVSk9JY2ZNTTNMSjluV1JyS2xTSEtj?oc=5",
+     "published": "2026-11-22"
+    }
+   ]
+  }
+ },
+ "top_drivers": [
+  {
+   "pillar": "supply",
+   "factor": "Arrival shock (7d vs 60d norm)",
+   "evidence": "Auction arrivals running at 0.80\u00d7 their 60-day norm",
+   "source": "https://www.indianspices.com/marketing/price/domestic/daily-price-small.html",
+   "effect_pts": 2.9
+  },
+  {
+   "pillar": "earth",
+   "factor": "16-day forecast rain vs normal",
+   "evidence": "Idukki: next 16 days 8 mm forecast vs 100 mm normal",
+   "source": "https://open-meteo.com/",
+   "effect_pts": 2.5
+  },
+  {
+   "pillar": "earth",
+   "factor": "Root-zone soil wetness z",
+   "evidence": "Idukki: root-zone wetness 0.77 (z -2.06 vs same-date norm)",
+   "source": "https://power.larc.nasa.gov/",
+   "effect_pts": 2.06
+  }
+ ],
+ "all_drivers": [
+  {
+   "pillar": "supply",
+   "factor": "Arrival shock (7d vs 60d norm)",
+   "evidence": "Auction arrivals running at 0.80\u00d7 their 60-day norm",
+   "source": "https://www.indianspices.com/marketing/price/domestic/daily-price-small.html",
+   "effect_pts": 2.9
+  },
+  {
+   "pillar": "earth",
+   "factor": "16-day forecast rain vs normal",
+   "evidence": "Idukki: next 16 days 8 mm forecast vs 100 mm normal",
+   "source": "https://open-meteo.com/",
+   "effect_pts": 2.5
+  },
+  {
+   "pillar": "earth",
+   "factor": "Root-zone soil wetness z",
+   "evidence": "Idukki: root-zone wetness 0.77 (z -2.06 vs same-date norm)",
+   "source": "https://power.larc.nasa.gov/",
+   "effect_pts": 2.06
+  },
+  {
+   "pillar": "earth",
+   "factor": "30-day rainfall anomaly",
+   "evidence": "Idukki: 30-day rain 125.9 mm vs normal 203.5 mm (-38%)",
+   "source": "https://power.larc.nasa.gov/",
+   "effect_pts": 1.91
+  },
+  {
+   "pillar": "technical",
+   "factor": "RSI-14",
+   "evidence": "RSI-14 = 38.5",
+   "source": "https://www.indianspices.com/marketing/price/domestic/daily-price-small.html",
+   "effect_pts": 1.51
+  },
+  {
+   "pillar": "technical",
+   "factor": "EMA 20/50/200 alignment",
+   "evidence": "Close 2,873.45 vs EMA20 2,935.47 / EMA50 3,006.60 / EMA200 2,943.28 (1/3 bullish)",
+   "source": "https://www.indianspices.com/marketing/price/domestic/daily-price-small.html",
+   "effect_pts": -1.46
+  },
+  {
+   "pillar": "earth",
+   "factor": "ENSO (ONI)",
+   "evidence": "ONI +2.46 (El Ni\u00f1o, 2026-09)",
+   "source": "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt",
+   "effect_pts": 1.2
+  },
+  {
+   "pillar": "technical",
+   "factor": "Bollinger %B",
+   "evidence": "Bollinger %B = 0.29 (0 = lower band, 1 = upper)",
+   "source": "https://www.indianspices.com/marketing/price/domestic/daily-price-small.html",
+   "effect_pts": 1.1
+  },
+  {
+   "pillar": "technical",
+   "factor": "ML 30-day median drift",
+   "evidence": "LightGBM median +2.18% by 2026-12-28 (80% band 2,680.36\u20133,226.04)",
+   "source": "model:forecaster",
+   "effect_pts": 1.01
+  },
+  {
+   "pillar": "events",
+   "factor": "Recency-weighted event impact",
+   "evidence": "12 tagged events in 21 days, weighted impact +0.32 (scale \u22125\u2026+5)",
+   "source": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxNMzFGQlU0OGlWcy1aY05OZ2JBVXoxUzhuYmZLOW5FTW5nRlpITEJlUkZfcW9UNTdtTkg4Z3lMTDcwMHpiUWo0dlJMTU9sR2k5cE9yTmdGOXh1M2ZyWl9TdDRQTHIxNzFtWmNGeE9hc25fd1hoSjlpZVllSGxVMG1QTmZlMjVabmE5U2ZrWEtWSG15TzNxWG0zeHV0bW95STNjUDBYVHlsTXNxSGlTak1nNkhtd0w2RkJENUdsZTM3TklxRnUtQ190N3haRjJmOXRM?oc=5",
+   "effect_pts": 0.8
+  },
+  {
+   "pillar": "technical",
+   "factor": "1-year percentile",
+   "evidence": "Price sits at the 45th percentile of its 1-year range",
+   "source": "https://www.indianspices.com/marketing/price/domestic/daily-price-small.html",
+   "effect_pts": 0.4
+  },
+  {
+   "pillar": "earth",
+   "factor": "Seismic (M5.5+ \u2264350 km, 30d)",
+   "evidence": "No M5.5+ quakes within 350 km of linked regions in 30 days",
+   "source": "https://earthquake.usgs.gov/earthquakes/feed/",
+   "effect_pts": 0.0
+  }
+ ],
+ "method": "Weighted 4-pillar score; missing pillars shrink conviction toward 50. Thresholds: \u226575 STRONG BUY, 60\u201375 ACCUMULATE, 45\u201360 HOLD, 30\u201345 WAIT FOR DIP, <30 REDUCE / SELL.",
+ "disclaimer": "Decision support, not investment advice. Inputs are delayed public data."
+}

@@ -1,0 +1,150 @@
+{
+ "series_id": "NIFTY",
+ "name": "NIFTY 50",
+ "unit": "pts",
+ "status": "ok",
+ "as_of": "2026-11-27",
+ "last_price": 25607.1992,
+ "action": "HOLD",
+ "conviction": 47.4,
+ "raw_score": 42.5,
+ "evidence_coverage_pct": 35.0,
+ "target_entry_zone": [
+  24839.0933,
+  25252.7617
+ ],
+ "invalidation_stop": 24257.7448,
+ "atr14": 387.5657,
+ "pillars": {
+  "technical": {
+   "score": 42.5,
+   "weight": 0.35,
+   "available": true,
+   "components": [
+    {
+     "name": "1-year percentile",
+     "value": 98.0,
+     "unit": "pct",
+     "score": 1.9920318725099548,
+     "text": "Price sits at the 98th percentile of its 1-year range",
+     "source": "https://finance.yahoo.com/quote/^NSEI"
+    },
+    {
+     "name": "RSI-14",
+     "value": 63.9,
+     "score": 15.307608559761226,
+     "text": "RSI-14 = 63.9",
+     "source": "https://finance.yahoo.com/quote/^NSEI"
+    },
+    {
+     "name": "EMA 20/50/200 alignment",
+     "value": 3,
+     "score": 100.0,
+     "text": "Close 25,607.20 vs EMA20 25,252.76 / EMA50 24,474.70 / EMA200 24,015.95 (3/3 bullish)",
+     "source": "https://finance.yahoo.com/quote/^NSEI"
+    },
+    {
+     "name": "Bollinger %B",
+     "value": 0.69,
+     "score": 31.482884794981082,
+     "text": "Bollinger %B = 0.69 (0 = lower band, 1 = upper)",
+     "source": "https://finance.yahoo.com/quote/^NSEI"
+    },
+    {
+     "name": "ML 30-day median drift",
+     "value": 0.0,
+     "score": 49.99999899044867,
+     "text": "LightGBM median +0.00% by 2026-12-27 (80% band 24,451.74\u201326,830.48)",
+     "source": "model:forecaster"
+    }
+   ]
+  },
+  "supply": {
+   "score": null,
+   "weight": 0.2,
+   "available": false,
+   "components": []
+  },
+  "earth": {
+   "score": null,
+   "weight": 0.2,
+   "available": false,
+   "components": []
+  },
+  "events": {
+   "score": null,
+   "weight": 0.25,
+   "available": false,
+   "components": [
+    {
+     "name": "Tagged events (21d)",
+     "value": 0,
+     "score": null,
+     "text": "too few tagged events"
+    }
+   ]
+  }
+ },
+ "top_drivers": [
+  {
+   "pillar": "technical",
+   "factor": "EMA 20/50/200 alignment",
+   "evidence": "Close 25,607.20 vs EMA20 25,252.76 / EMA50 24,474.70 / EMA200 24,015.95 (3/3 bullish)",
+   "source": "https://finance.yahoo.com/quote/^NSEI",
+   "effect_pts": 4.38
+  },
+  {
+   "pillar": "technical",
+   "factor": "1-year percentile",
+   "evidence": "Price sits at the 98th percentile of its 1-year range",
+   "source": "https://finance.yahoo.com/quote/^NSEI",
+   "effect_pts": -4.2
+  },
+  {
+   "pillar": "technical",
+   "factor": "RSI-14",
+   "evidence": "RSI-14 = 63.9",
+   "source": "https://finance.yahoo.com/quote/^NSEI",
+   "effect_pts": -1.82
+  }
+ ],
+ "all_drivers": [
+  {
+   "pillar": "technical",
+   "factor": "EMA 20/50/200 alignment",
+   "evidence": "Close 25,607.20 vs EMA20 25,252.76 / EMA50 24,474.70 / EMA200 24,015.95 (3/3 bullish)",
+   "source": "https://finance.yahoo.com/quote/^NSEI",
+   "effect_pts": 4.38
+  },
+  {
+   "pillar": "technical",
+   "factor": "1-year percentile",
+   "evidence": "Price sits at the 98th percentile of its 1-year range",
+   "source": "https://finance.yahoo.com/quote/^NSEI",
+   "effect_pts": -4.2
+  },
+  {
+   "pillar": "technical",
+   "factor": "RSI-14",
+   "evidence": "RSI-14 = 63.9",
+   "source": "https://finance.yahoo.com/quote/^NSEI",
+   "effect_pts": -1.82
+  },
+  {
+   "pillar": "technical",
+   "factor": "Bollinger %B",
+   "evidence": "Bollinger %B = 0.69 (0 = lower band, 1 = upper)",
+   "source": "https://finance.yahoo.com/quote/^NSEI",
+   "effect_pts": -0.97
+  },
+  {
+   "pillar": "technical",
+   "factor": "ML 30-day median drift",
+   "evidence": "LightGBM median +0.00% by 2026-12-27 (80% band 24,451.74\u201326,830.48)",
+   "source": "model:forecaster",
+   "effect_pts": -0.0
+  }
+ ],
+ "method": "Weighted 4-pillar score; missing pillars shrink conviction toward 50. Thresholds: \u226575 STRONG BUY, 60\u201375 ACCUMULATE, 45\u201360 HOLD, 30\u201345 WAIT FOR DIP, <30 REDUCE / SELL.",
+ "disclaimer": "Decision support, not investment advice. Inputs are delayed public data."
+}

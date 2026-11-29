@@ -1,0 +1,306 @@
+[
+ {
+  "dataset": "prices",
+  "received": 18209,
+  "rejected": 1133,
+  "reasons": {
+   "close<low": 7392,
+   "close>high": 6048,
+   "outlier_spike_or_unit_error": 13
+  },
+  "checked_at": "2026-11-29T15:09:20.851620",
+  "accepted": 17076,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 17076
+ },
+ {
+  "dataset": "prices",
+  "received": 18209,
+  "rejected": 28,
+  "reasons": {
+   "ohlc_envelope_widened_to_settlement(kept)": 1262,
+   "outlier_spike_or_unit_error": 28
+  },
+  "checked_at": "2026-11-29T15:38:40.354337",
+  "accepted": 18181,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 18181
+ },
+ {
+  "dataset": "auction",
+  "received": 410,
+  "rejected": 13,
+  "reasons": {
+   "avg outside min/max": 36,
+   "max<min": 24,
+   "not_nullable": 3
+  },
+  "checked_at": "2026-11-29T15:43:22.354168",
+  "accepted": 397,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 397
+ },
+ {
+  "dataset": "prices",
+  "received": 9,
+  "rejected": 0,
+  "reasons": {},
+  "checked_at": "2026-11-29T15:43:22.477406",
+  "stale_source": true,
+  "accepted": 9,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 18190
+ },
+ {
+  "dataset": "prices",
+  "received": 203,
+  "rejected": 0,
+  "reasons": {},
+  "checked_at": "2026-11-29T15:43:22.556532",
+  "accepted": 203,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 18393
+ },
+ {
+  "dataset": "weather",
+  "received": 70588,
+  "rejected": 0,
+  "reasons": {},
+  "checked_at": "2026-11-29T16:00:53.540274",
+  "accepted": 70588,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 62048
+ },
+ {
+  "dataset": "quakes",
+  "received": 26,
+  "rejected": 0,
+  "reasons": {},
+  "checked_at": "2026-11-29T16:00:53.712024",
+  "accepted": 26,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 26
+ },
+ {
+  "dataset": "climate",
+  "received": 878,
+  "rejected": 0,
+  "reasons": {},
+  "checked_at": "2026-11-29T16:00:53.730325",
+  "stale_source": true,
+  "accepted": 878,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 878
+ },
+ {
+  "dataset": "events",
+  "received": 276,
+  "rejected": 0,
+  "reasons": {},
+  "checked_at": "2026-11-29T16:02:59.226259",
+  "accepted": 276,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 276
+ },
+ {
+  "dataset": "trade_flows",
+  "received": 5078,
+  "rejected": 16,
+  "reasons": {},
+  "checked_at": "2026-11-29T16:06:51.733934",
+  "accepted": 5062,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 5062
+ },
+ {
+  "dataset": "directory",
+  "received": 914,
+  "rejected": 0,
+  "reasons": {},
+  "checked_at": "2026-11-29T16:06:51.779711",
+  "accepted": 914,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 914
+ },
+ {
+  "dataset": "auction",
+  "received": 410,
+  "rejected": 0,
+  "reasons": {},
+  "checked_at": "2026-11-29T16:09:00.645124",
+  "accepted": 410,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 797
+ },
+ {
+  "dataset": "prices",
+  "received": 9,
+  "rejected": 0,
+  "reasons": {},
+  "checked_at": "2026-11-29T16:09:00.782859",
+  "stale_source": true,
+  "accepted": 9,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 18393
+ },
+ {
+  "dataset": "prices",
+  "received": 403,
+  "rejected": 0,
+  "reasons": {},
+  "checked_at": "2026-11-29T16:09:00.867407",
+  "accepted": 403,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 18593
+ },
+ {
+  "dataset": "weather",
+  "received": 3276,
+  "rejected": 0,
+  "reasons": {},
+  "checked_at": "2026-11-29T16:09:42.257186",
+  "accepted": 3276,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 62048
+ },
+ {
+  "dataset": "quakes",
+  "received": 26,
+  "rejected": 0,
+  "reasons": {},
+  "checked_at": "2026-11-29T16:09:42.398028",
+  "accepted": 26,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 26
+ },
+ {
+  "dataset": "climate",
+  "received": 878,
+  "rejected": 0,
+  "reasons": {},
+  "checked_at": "2026-11-29T16:09:42.424833",
+  "stale_source": true,
+  "accepted": 878,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 878
+ },
+ {
+  "dataset": "auction",
+  "received": 410,
+  "rejected": 0,
+  "reasons": {},
+  "checked_at": "2026-11-29T16:13:23.856602",
+  "accepted": 410,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 1197
+ },
+ {
+  "dataset": "prices",
+  "received": 9,
+  "rejected": 0,
+  "reasons": {},
+  "checked_at": "2026-11-29T16:13:23.983081",
+  "stale_source": true,
+  "accepted": 9,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 18593
+ },
+ {
+  "dataset": "prices",
+  "received": 616,
+  "rejected": 0,
+  "reasons": {},
+  "checked_at": "2026-11-29T16:13:24.067371",
+  "accepted": 616,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 18806
+ },
+ {
+  "dataset": "weather",
+  "received": 3276,
+  "rejected": 0,
+  "reasons": {},
+  "checked_at": "2026-11-29T16:14:04.203070",
+  "accepted": 3276,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 62048
+ },
+ {
+  "dataset": "quakes",
+  "received": 26,
+  "rejected": 0,
+  "reasons": {},
+  "checked_at": "2026-11-29T16:14:04.327752",
+  "accepted": 26,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 26
+ },
+ {
+  "dataset": "climate",
+  "received": 878,
+  "rejected": 0,
+  "reasons": {},
+  "checked_at": "2026-11-29T16:14:04.351068",
+  "stale_source": true,
+  "accepted": 878,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 878
+ },
+ {
+  "dataset": "weather",
+  "received": 3724,
+  "rejected": 0,
+  "reasons": {},
+  "checked_at": "2026-11-29T16:20:42.401429",
+  "accepted": 3724,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 62496
+ },
+ {
+  "dataset": "quakes",
+  "received": 26,
+  "rejected": 0,
+  "reasons": {},
+  "checked_at": "2026-11-29T16:20:42.542522",
+  "accepted": 26,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 26
+ },
+ {
+  "dataset": "climate",
+  "received": 878,
+  "rejected": 0,
+  "reasons": {},
+  "checked_at": "2026-11-29T16:20:42.565496",
+  "stale_source": true,
+  "accepted": 878,
+  "status": "ok",
+  "snapshot": "updated",
+  "snapshot_rows": 878
+ }
+]

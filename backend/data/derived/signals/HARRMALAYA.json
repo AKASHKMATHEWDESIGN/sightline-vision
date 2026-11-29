@@ -1,0 +1,249 @@
+{
+ "series_id": "HARRMALAYA",
+ "name": "Harrisons Malayalam (Kerala plantations)",
+ "unit": "INR",
+ "status": "ok",
+ "as_of": "2026-11-27",
+ "last_price": 145.48,
+ "action": "ACCUMULATE",
+ "conviction": 62.5,
+ "raw_score": 65.6,
+ "evidence_coverage_pct": 80.0,
+ "target_entry_zone": [
+  134.6343,
+  145.48
+ ],
+ "invalidation_stop": 125.9373,
+ "atr14": 5.798,
+ "pillars": {
+  "technical": {
+   "score": 61.1,
+   "weight": 0.35,
+   "available": true,
+   "components": [
+    {
+     "name": "1-year percentile",
+     "value": 1.2,
+     "unit": "pct",
+     "score": 98.80478087649402,
+     "text": "Price sits at the 1th percentile of its 1-year range",
+     "source": "https://finance.yahoo.com/quote/HARRMALAYA.NS"
+    },
+    {
+     "name": "RSI-14",
+     "value": 27.9,
+     "score": 100.0,
+     "text": "RSI-14 = 27.9",
+     "source": "https://finance.yahoo.com/quote/HARRMALAYA.NS"
+    },
+    {
+     "name": "EMA 20/50/200 alignment",
+     "value": 0,
+     "score": 0.0,
+     "text": "Close 145.48 vs EMA20 153.75 / EMA50 162.19 / EMA200 181.97 (0/3 bullish)",
+     "source": "https://finance.yahoo.com/quote/HARRMALAYA.NS"
+    },
+    {
+     "name": "Bollinger %B",
+     "value": 0.24,
+     "score": 76.12624728415182,
+     "text": "Bollinger %B = 0.24 (0 = lower band, 1 = upper)",
+     "source": "https://finance.yahoo.com/quote/HARRMALAYA.NS"
+    },
+    {
+     "name": "ML 30-day median drift",
+     "value": 0.0,
+     "score": 50.00001213924724,
+     "text": "LightGBM median +0.00% by 2026-12-27 (80% band 126.17\u2013171.97)",
+     "source": "model:forecaster"
+    }
+   ]
+  },
+  "supply": {
+   "score": null,
+   "weight": 0.2,
+   "available": false,
+   "components": []
+  },
+  "earth": {
+   "score": 93.8,
+   "weight": 0.2,
+   "available": true,
+   "components": [
+    {
+     "name": "30-day rainfall anomaly",
+     "value": -57.4,
+     "score": 97.83333333333334,
+     "text": "Kottayam: 30-day rain 103.8 mm vs normal 243.8 mm (-57%)",
+     "source": "https://power.larc.nasa.gov/"
+    },
+    {
+     "name": "Root-zone soil wetness z",
+     "value": -2.19,
+     "score": 93.8,
+     "text": "Kottayam: root-zone wetness 0.67 (z -2.19 vs same-date norm)",
+     "source": "https://power.larc.nasa.gov/"
+    },
+    {
+     "name": "16-day forecast rain vs normal",
+     "value": 0.12,
+     "score": 100.0,
+     "text": "Idukki: next 16 days 8 mm forecast vs 100 mm normal",
+     "source": "https://open-meteo.com/"
+    },
+    {
+     "name": "ENSO (ONI)",
+     "value": 2.46,
+     "score": 100.0,
+     "text": "ONI +2.46 (El Ni\u00f1o, 2026-09)",
+     "source": "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt"
+    },
+    {
+     "name": "Seismic (M5.5+ \u2264350 km, 30d)",
+     "value": 0,
+     "score": 50.0,
+     "text": "No M5.5+ quakes within 350 km of linked regions in 30 days",
+     "source": "https://earthquake.usgs.gov/earthquakes/feed/"
+    }
+   ]
+  },
+  "events": {
+   "score": 49.4,
+   "weight": 0.25,
+   "available": true,
+   "components": [
+    {
+     "name": "Recency-weighted event impact",
+     "value": -0.06,
+     "score": 49.40063032654257,
+     "text": "11 tagged events in 21 days, weighted impact -0.06 (scale \u22125\u2026+5)",
+     "source": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxOSUg4U2JzT3FKWG82Umw2a0EyWTctSG4wUlVNMWNXWmhFWUgtNEJFOF9GNmExTDRsd19QNDFXVFdYa0ZHR0hfT1lmLWN0YjJqOUpCZ09qa3ZvU1B3TUFYMmM3bUVsSmVKdTBTOVVYcHdEcUpvSkhQTHdjcnJ2U1FuQW43dVEwRmx1NkZHTGhuSkFsNW1UeEZlWnNaWjUxX2kwNnB3dndsZmRDdF95RHdHQmtwUHZfbTV5RGdVcGJBaHh3RGlnRmJQdWRLdXl5SGhTV1ZxVHVORWJTQjhqRHRpTnc2Y2pLOXVIaTgwZkd30gH0AUFVX3lxTE50VVh0MWtTUVJPVmhYR01qeE9xWFV3Qllwb3VaLTNQV191SVAwUTVpUlh4QWRGRFdENnhxZDB5UmhRaWFBSXF6VG56cE0yZ2drRWtFSHI3VkdLRjFWRUh2MEdqQTN6UEFjTXd1RHNpVzdsRXMtNE9XdHpoOENEQkdSVUI5bW9YUGU4VHNkU2dqNHNNNUFYbDJ3Rm9WYmswWldsZVdfQks1OERyWnh0MVZ3Wk51d3B2dmZMY25GVERfc213OHdTdlJpVWNBSUYyZGpPMUlEMFJyY2IxeHdzYjlFaXh5NnF4TUE5MlUxSnIwM2YtUU8?oc=5"
+    }
+   ],
+   "headlines": [
+    {
+     "title": "International research team develops early warning system for landslides in Keralam\u2019s Idukki",
+     "impact": 2,
+     "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxOSUg4U2JzT3FKWG82Umw2a0EyWTctSG4wUlVNMWNXWmhFWUgtNEJFOF9GNmExTDRsd19QNDFXVFdYa0ZHR0hfT1lmLWN0YjJqOUpCZ09qa3ZvU1B3TUFYMmM3bUVsSmVKdTBTOVVYcHdEcUpvSkhQTHdjcnJ2U1FuQW43dVEwRmx1NkZHTGhuSkFsNW1UeEZlWnNaWjUxX2kwNnB3dndsZmRDdF95RHdHQmtwUHZfbTV5RGdVcGJBaHh3RGlnRmJQdWRLdXl5SGhTV1ZxVHVORWJTQjhqRHRpTnc2Y2pLOXVIaTgwZkd30gH0AUFVX3lxTE50VVh0MWtTUVJPVmhYR01qeE9xWFV3Qllwb3VaLTNQV191SVAwUTVpUlh4QWRGRFdENnhxZDB5UmhRaWFBSXF6VG56cE0yZ2drRWtFSHI3VkdLRjFWRUh2MEdqQTN6UEFjTXd1RHNpVzdsRXMtNE9XdHpoOENEQkdSVUI5bW9YUGU4VHNkU2dqNHNNNUFYbDJ3Rm9WYmswWldsZVdfQks1OERyWnh0MVZ3Wk51d3B2dmZMY25GVERfc213OHdTdlJpVWNBSUYyZGpPMUlEMFJyY2IxeHdzYjlFaXh5NnF4TUE5MlUxSnIwM2YtUU8?oc=5",
+     "published": "2026-11-21"
+    },
+    {
+     "title": "Rubber prices fall by Rs 50 in 18 days in Keralam; small farmers face fresh setback",
+     "impact": -1,
+     "url": "https://news.google.com/rss/articles/CBMizwFBVV95cUxOeDBYUGUxR2NvUkxYQlBaQk5BQ0VqZmNzOWdaOGdhamVUQ3JXSE1HRjdpWlp2R1hSTTBuRmU2TzVqR0s1RVRDUkZVSDFjZWQtak9TTVlLUzM4UU9xaUF6X1dVVzRNMVN4cTZJRDBkWTBab19fMTJrcUFmQUlFVXdnMU05WTlSOGNmSDhhbFprRDFVeUlKdGdTUmk4NmgxSlhqbnpFX1JvbXpidFdEak1KZHJyVlZiRHMwWEI3dU1TNUdjZWFKMGdoNmVfOWYzSm_SAdQBQVVfeXFMTkVDdHNoSnU1ZUFVU1RxTWJrUG9BSWdTbnc2ZEFQZ0N6RHNZVkJXOXkzd01sS0lSaHhUZWFQenhfMTZnU1hDVFFBYzZOOWpTaTNFbXREWHNYRDNlcFhlcTlFWkNqZzEtTkNQNDdySVFfQXRFVndCR2tHMS1ySHhyRl9XaG9DdGZSM2V0SGhfaUFaYzNjeDR5YjNDWS03OXZHNmUtSU5ib1I1TFFZM2hubGV3OU5RQnA3TDdGT2pDcVRCSnhSZFdrc2VkanhrLWk1MDNza3I?oc=5",
+     "published": "2026-11-24"
+    },
+    {
+     "title": "Rubber Board policies not behind price fall, unrestricted imports not allowed: Chairman",
+     "impact": -1,
+     "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxOWXF0dDZyX3dKUzRHY1k2YWxxbk5HZ3JQdV9iSmo1SzlfcmFnT28teFQ4c3ctWUdSVlBpVzRuTnlZb3Y2RXMtZ1pwQlVrM1g1OTJrbFVDVVJFdEVSUlNySDdSYVVqd3E2aHNPdmRPMERESGVHNFRCSC1UR2RhSUhNWld6N2pzdlJLSFR2RDRtdnJLQlNLT08zb21vUHI3ZWVIQWpsXzZfWmkwSGhzSVVYVC0zUDN0RmQwZW4zZNIBwgFBVV95cUxPZURPdWVHMDBDc09WUlR5QldiM3hIRWsxaFhRWlhuZjhmMjZHWFRiUnlFaVlfdDRiV3JzVW9FeHBCbkpIcFcyM1NEdFZ0eW5nUFhjaDQ1d3k4VlRoUUhrSzFleEtFaloyNGg1dGZ2SllMNkMwWTJEaGlHZGZrWVM1SVNNY2dVMC02ZDIxQjd3V3A2ZzB3UzgybGJfZS11QXhEVkxPb3VpcVNESjhFV2Vua01RakRpS3RGMkVBQTFaV0wyUQ?oc=5",
+     "published": "2026-11-23"
+    }
+   ]
+  }
+ },
+ "top_drivers": [
+  {
+   "pillar": "technical",
+   "factor": "EMA 20/50/200 alignment",
+   "evidence": "Close 145.48 vs EMA20 153.75 / EMA50 162.19 / EMA200 181.97 (0/3 bullish)",
+   "source": "https://finance.yahoo.com/quote/HARRMALAYA.NS",
+   "effect_pts": -4.37
+  },
+  {
+   "pillar": "technical",
+   "factor": "1-year percentile",
+   "evidence": "Price sits at the 1th percentile of its 1-year range",
+   "source": "https://finance.yahoo.com/quote/HARRMALAYA.NS",
+   "effect_pts": 4.27
+  },
+  {
+   "pillar": "earth",
+   "factor": "30-day rainfall anomaly",
+   "evidence": "Kottayam: 30-day rain 103.8 mm vs normal 243.8 mm (-57%)",
+   "source": "https://power.larc.nasa.gov/",
+   "effect_pts": 2.87
+  }
+ ],
+ "all_drivers": [
+  {
+   "pillar": "technical",
+   "factor": "EMA 20/50/200 alignment",
+   "evidence": "Close 145.48 vs EMA20 153.75 / EMA50 162.19 / EMA200 181.97 (0/3 bullish)",
+   "source": "https://finance.yahoo.com/quote/HARRMALAYA.NS",
+   "effect_pts": -4.37
+  },
+  {
+   "pillar": "technical",
+   "factor": "1-year percentile",
+   "evidence": "Price sits at the 1th percentile of its 1-year range",
+   "source": "https://finance.yahoo.com/quote/HARRMALAYA.NS",
+   "effect_pts": 4.27
+  },
+  {
+   "pillar": "earth",
+   "factor": "30-day rainfall anomaly",
+   "evidence": "Kottayam: 30-day rain 103.8 mm vs normal 243.8 mm (-57%)",
+   "source": "https://power.larc.nasa.gov/",
+   "effect_pts": 2.87
+  },
+  {
+   "pillar": "technical",
+   "factor": "RSI-14",
+   "evidence": "RSI-14 = 27.9",
+   "source": "https://finance.yahoo.com/quote/HARRMALAYA.NS",
+   "effect_pts": 2.62
+  },
+  {
+   "pillar": "earth",
+   "factor": "16-day forecast rain vs normal",
+   "evidence": "Idukki: next 16 days 8 mm forecast vs 100 mm normal",
+   "source": "https://open-meteo.com/",
+   "effect_pts": 2.5
+  },
+  {
+   "pillar": "earth",
+   "factor": "Root-zone soil wetness z",
+   "evidence": "Kottayam: root-zone wetness 0.67 (z -2.19 vs same-date norm)",
+   "source": "https://power.larc.nasa.gov/",
+   "effect_pts": 2.19
+  },
+  {
+   "pillar": "technical",
+   "factor": "Bollinger %B",
+   "evidence": "Bollinger %B = 0.24 (0 = lower band, 1 = upper)",
+   "source": "https://finance.yahoo.com/quote/HARRMALAYA.NS",
+   "effect_pts": 1.37
+  },
+  {
+   "pillar": "earth",
+   "factor": "ENSO (ONI)",
+   "evidence": "ONI +2.46 (El Ni\u00f1o, 2026-09)",
+   "source": "https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt",
+   "effect_pts": 1.2
+  },
+  {
+   "pillar": "events",
+   "factor": "Recency-weighted event impact",
+   "evidence": "11 tagged events in 21 days, weighted impact -0.06 (scale \u22125\u2026+5)",
+   "source": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxOSUg4U2JzT3FKWG82Umw2a0EyWTctSG4wUlVNMWNXWmhFWUgtNEJFOF9GNmExTDRsd19QNDFXVFdYa0ZHR0hfT1lmLWN0YjJqOUpCZ09qa3ZvU1B3TUFYMmM3bUVsSmVKdTBTOVVYcHdEcUpvSkhQTHdjcnJ2U1FuQW43dVEwRmx1NkZHTGhuSkFsNW1UeEZlWnNaWjUxX2kwNnB3dndsZmRDdF95RHdHQmtwUHZfbTV5RGdVcGJBaHh3RGlnRmJQdWRLdXl5SGhTV1ZxVHVORWJTQjhqRHRpTnc2Y2pLOXVIaTgwZkd30gH0AUFVX3lxTE50VVh0MWtTUVJPVmhYR01qeE9xWFV3Qllwb3VaLTNQV191SVAwUTVpUlh4QWRGRFdENnhxZDB5UmhRaWFBSXF6VG56cE0yZ2drRWtFSHI3VkdLRjFWRUh2MEdqQTN6UEFjTXd1RHNpVzdsRXMtNE9XdHpoOENEQkdSVUI5bW9YUGU4VHNkU2dqNHNNNUFYbDJ3Rm9WYmswWldsZVdfQks1OERyWnh0MVZ3Wk51d3B2dmZMY25GVERfc213OHdTdlJpVWNBSUYyZGpPMUlEMFJyY2IxeHdzYjlFaXh5NnF4TUE5MlUxSnIwM2YtUU8?oc=5",
+   "effect_pts": -0.15
+  },
+  {
+   "pillar": "technical",
+   "factor": "ML 30-day median drift",
+   "evidence": "LightGBM median +0.00% by 2026-12-27 (80% band 126.17\u2013171.97)",
+   "source": "model:forecaster",
+   "effect_pts": 0.0
+  },
+  {
+   "pillar": "earth",
+   "factor": "Seismic (M5.5+ \u2264350 km, 30d)",
+   "evidence": "No M5.5+ quakes within 350 km of linked regions in 30 days",
+   "source": "https://earthquake.usgs.gov/earthquakes/feed/",
+   "effect_pts": 0.0
+  }
+ ],
+ "method": "Weighted 4-pillar score; missing pillars shrink conviction toward 50. Thresholds: \u226575 STRONG BUY, 60\u201375 ACCUMULATE, 45\u201360 HOLD, 30\u201345 WAIT FOR DIP, <30 REDUCE / SELL.",
+ "disclaimer": "Decision support, not investment advice. Inputs are delayed public data."
+}

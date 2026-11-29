@@ -1,0 +1,359 @@
+{
+ "series_id": "HARRMALAYA",
+ "name": "Harrisons Malayalam (Kerala plantations)",
+ "unit": "INR",
+ "generated_at": "2026-11-29T16:21:50.875323+00:00",
+ "model": "LightGBM quantile regression \u00b7 walk-forward \u00b7 naive-blend shrinkage \u00b7 CQR-calibrated bands",
+ "horizons": {
+  "7": {
+   "target_date": "2026-12-04",
+   "median": 145.48,
+   "band80": [
+    133.3545,
+    155.6298
+   ],
+   "band95": [
+    126.6402,
+    162.0197
+   ],
+   "median_return_pct": 0.0,
+   "model_weight": 0.0,
+   "attribution_log_return": [
+    {
+     "feature": "dist_ema200",
+     "contribution": 0.00698
+    },
+    {
+     "feature": "iod_chg_3m",
+     "contribution": -0.0046
+    },
+    {
+     "feature": "enso_chg_3m",
+     "contribution": 0.00358
+    },
+    {
+     "feature": "soil_root_z",
+     "contribution": -0.00337
+    },
+    {
+     "feature": "mom_20",
+     "contribution": 0.00328
+    },
+    {
+     "feature": "fx_chg_20",
+     "contribution": 0.00285
+    },
+    {
+     "feature": "precip_30_anom_pct",
+     "contribution": 0.00181
+    },
+    {
+     "feature": "bb_pband",
+     "contribution": 0.00178
+    }
+   ],
+   "feature_gain_pct": [
+    {
+     "feature": "dist_ema200",
+     "weight_pct": 12.8
+    },
+    {
+     "feature": "iod_chg_3m",
+     "weight_pct": 10.2
+    },
+    {
+     "feature": "precip_30_anom_pct",
+     "weight_pct": 8.9
+    },
+    {
+     "feature": "enso_chg_3m",
+     "weight_pct": 8.8
+    },
+    {
+     "feature": "fx_chg_20",
+     "weight_pct": 8.4
+    },
+    {
+     "feature": "soil_root_z",
+     "weight_pct": 8.3
+    },
+    {
+     "feature": "pct_1y",
+     "weight_pct": 6.4
+    },
+    {
+     "feature": "mom_20",
+     "weight_pct": 6.0
+    }
+   ],
+   "backtest": {
+    "status": "ok",
+    "mape_pct": 3.93,
+    "naive_random_walk_mape_pct": 3.87,
+    "skill_vs_naive_pct": -1.4,
+    "directional_accuracy_pct": 55.6,
+    "band80_coverage_pct": 79.2,
+    "band95_coverage_pct": 88.2,
+    "band80_coverage_uncalibrated_pct": 68.1,
+    "calibration_points": 216,
+    "evaluation_points": 144,
+    "folds": 8,
+    "evaluation_start": "2026-06-23",
+    "evaluation_end": "2026-11-13",
+    "blend_weight_model": 0.0
+   }
+  },
+  "14": {
+   "target_date": "2026-12-11",
+   "median": 145.48,
+   "band80": [
+    129.625,
+    158.4707
+   ],
+   "band95": [
+    121.3018,
+    170.5932
+   ],
+   "median_return_pct": 0.0,
+   "model_weight": 0.0,
+   "attribution_log_return": [
+    {
+     "feature": "iod_chg_3m",
+     "contribution": -0.01441
+    },
+    {
+     "feature": "dist_ema200",
+     "contribution": 0.01256
+    },
+    {
+     "feature": "enso_chg_3m",
+     "contribution": 0.00936
+    },
+    {
+     "feature": "soil_root_z",
+     "contribution": -0.00433
+    },
+    {
+     "feature": "fx_chg_20",
+     "contribution": 0.00429
+    },
+    {
+     "feature": "mom_20",
+     "contribution": 0.00424
+    },
+    {
+     "feature": "dist_ema50",
+     "contribution": 0.00333
+    },
+    {
+     "feature": "vol_20",
+     "contribution": 0.00308
+    }
+   ],
+   "feature_gain_pct": [
+    {
+     "feature": "enso_chg_3m",
+     "weight_pct": 14.4
+    },
+    {
+     "feature": "dist_ema200",
+     "weight_pct": 12.5
+    },
+    {
+     "feature": "iod_chg_3m",
+     "weight_pct": 11.6
+    },
+    {
+     "feature": "mom_60",
+     "weight_pct": 10.7
+    },
+    {
+     "feature": "soil_root_z",
+     "weight_pct": 8.1
+    },
+    {
+     "feature": "precip_30_anom_pct",
+     "weight_pct": 8.0
+    },
+    {
+     "feature": "pct_1y",
+     "weight_pct": 5.7
+    },
+    {
+     "feature": "vol_20",
+     "weight_pct": 5.3
+    }
+   ],
+   "backtest": {
+    "status": "ok",
+    "mape_pct": 5.39,
+    "naive_random_walk_mape_pct": 5.07,
+    "skill_vs_naive_pct": -6.2,
+    "directional_accuracy_pct": 32.6,
+    "band80_coverage_pct": 85.4,
+    "band95_coverage_pct": 100.0,
+    "band80_coverage_uncalibrated_pct": 61.1,
+    "calibration_points": 216,
+    "evaluation_points": 144,
+    "folds": 8,
+    "evaluation_start": "2026-06-09",
+    "evaluation_end": "2026-10-30",
+    "blend_weight_model": 0.0
+   }
+  },
+  "30": {
+   "target_date": "2026-12-27",
+   "median": 145.48,
+   "band80": [
+    126.1743,
+    171.9717
+   ],
+   "band95": [
+    120.1404,
+    186.3033
+   ],
+   "median_return_pct": 0.0,
+   "model_weight": 0.0,
+   "attribution_log_return": [
+    {
+     "feature": "iod_chg_3m",
+     "contribution": -0.03809
+    },
+    {
+     "feature": "enso_chg_3m",
+     "contribution": 0.02523
+    },
+    {
+     "feature": "dist_ema200",
+     "contribution": 0.02381
+    },
+    {
+     "feature": "pct_1y",
+     "contribution": -0.0117
+    },
+    {
+     "feature": "vol_20",
+     "contribution": 0.00937
+    },
+    {
+     "feature": "precip_30_anom_pct",
+     "contribution": 0.00405
+    },
+    {
+     "feature": "mom_60",
+     "contribution": 0.00195
+    },
+    {
+     "feature": "mom_20",
+     "contribution": 0.00145
+    }
+   ],
+   "feature_gain_pct": [
+    {
+     "feature": "enso_chg_3m",
+     "weight_pct": 19.8
+    },
+    {
+     "feature": "dist_ema200",
+     "weight_pct": 19.6
+    },
+    {
+     "feature": "iod_chg_3m",
+     "weight_pct": 16.4
+    },
+    {
+     "feature": "vol_20",
+     "weight_pct": 8.5
+    },
+    {
+     "feature": "precip_30_anom_pct",
+     "weight_pct": 7.4
+    },
+    {
+     "feature": "pct_1y",
+     "weight_pct": 6.9
+    },
+    {
+     "feature": "mom_60",
+     "weight_pct": 4.7
+    },
+    {
+     "feature": "rsi14",
+     "weight_pct": 3.3
+    }
+   ],
+   "backtest": {
+    "status": "ok",
+    "mape_pct": 8.36,
+    "naive_random_walk_mape_pct": 7.88,
+    "skill_vs_naive_pct": -6.0,
+    "directional_accuracy_pct": 32.6,
+    "band80_coverage_pct": 93.8,
+    "band95_coverage_pct": 100.0,
+    "band80_coverage_uncalibrated_pct": 45.8,
+    "calibration_points": 216,
+    "evaluation_points": 144,
+    "folds": 8,
+    "evaluation_start": "2026-05-08",
+    "evaluation_end": "2026-09-28",
+    "blend_weight_model": 0.0
+   }
+  }
+ },
+ "status": "ok",
+ "rows": 2192,
+ "last_date": "2026-11-27",
+ "last_close": 145.47999572753906,
+ "features": [
+  "ret_1",
+  "rsi14",
+  "bb_pband",
+  "pct_1y",
+  "mom_5",
+  "mom_20",
+  "mom_60",
+  "vol_20",
+  "dist_ema50",
+  "dist_ema200",
+  "precip_30_anom_pct",
+  "tmax_anom",
+  "soil_root_z",
+  "fx_chg_20",
+  "enso_chg_3m",
+  "iod_chg_3m"
+ ],
+ "cone": [
+  {
+   "date": "2026-11-27",
+   "median": 145.47999572753906,
+   "lo80": 145.47999572753906,
+   "hi80": 145.47999572753906,
+   "lo95": 145.47999572753906,
+   "hi95": 145.47999572753906
+  },
+  {
+   "date": "2026-12-04",
+   "median": 145.48,
+   "lo80": 133.3545,
+   "hi80": 155.6298,
+   "lo95": 126.6402,
+   "hi95": 162.0197
+  },
+  {
+   "date": "2026-12-11",
+   "median": 145.48,
+   "lo80": 129.625,
+   "hi80": 158.4707,
+   "lo95": 121.3018,
+   "hi95": 170.5932
+  },
+  {
+   "date": "2026-12-27",
+   "median": 145.48,
+   "lo80": 126.1743,
+   "hi80": 171.9717,
+   "lo95": 120.1404,
+   "hi95": 186.3033
+  }
+ ]
+}

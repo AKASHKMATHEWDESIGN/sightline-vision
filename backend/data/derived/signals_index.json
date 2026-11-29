@@ -1,0 +1,155 @@
+{
+ "KC": {
+  "name": "ICE Arabica Coffee (front month)",
+  "action": "HOLD",
+  "conviction": 56.9,
+  "status": "ok",
+  "as_of": "2026-11-27",
+  "last_price": 280.85,
+  "unit": "US\u00a2/lb"
+ },
+ "CL": {
+  "name": "WTI Crude Oil",
+  "action": "HOLD",
+  "conviction": 51.2,
+  "status": "ok",
+  "as_of": "2026-11-27",
+  "last_price": 83.08,
+  "unit": "US$/bbl"
+ },
+ "GC": {
+  "name": "Gold",
+  "action": "HOLD",
+  "conviction": 52.0,
+  "status": "ok",
+  "as_of": "2026-11-27",
+  "last_price": 3668.5,
+  "unit": "US$/oz"
+ },
+ "SI": {
+  "name": "Silver",
+  "action": "HOLD",
+  "conviction": 52.0,
+  "status": "ok",
+  "as_of": "2026-11-27",
+  "last_price": 43.702,
+  "unit": "US$/oz"
+ },
+ "USDINR": {
+  "name": "USD / INR",
+  "action": "HOLD",
+  "conviction": 51.2,
+  "status": "ok",
+  "as_of": "2026-11-29",
+  "last_price": 92.98,
+  "unit": "INR"
+ },
+ "USDBRL": {
+  "name": "USD / BRL",
+  "action": "HOLD",
+  "conviction": 49.9,
+  "status": "ok",
+  "as_of": "2026-11-29",
+  "last_price": 5.5582,
+  "unit": "BRL"
+ },
+ "USDVND": {
+  "name": "USD / VND",
+  "action": "HOLD",
+  "conviction": 48.1,
+  "status": "ok",
+  "as_of": "2026-11-29",
+  "last_price": 25825.0,
+  "unit": "VND"
+ },
+ "USDGTQ": {
+  "name": "USD / GTQ",
+  "action": "WAIT FOR DIP",
+  "conviction": 41.0,
+  "status": "ok",
+  "as_of": "2026-11-29",
+  "last_price": 7.6525,
+  "unit": "GTQ"
+ },
+ "NIFTY": {
+  "name": "NIFTY 50",
+  "action": "HOLD",
+  "conviction": 47.4,
+  "status": "ok",
+  "as_of": "2026-11-27",
+  "last_price": 25607.1992,
+  "unit": "pts"
+ },
+ "CCL": {
+  "name": "CCL Products (India)",
+  "action": "ACCUMULATE",
+  "conviction": 62.1,
+  "status": "ok",
+  "as_of": "2026-11-27",
+  "last_price": 922.0,
+  "unit": "INR"
+ },
+ "TATACONSUM": {
+  "name": "Tata Consumer Products",
+  "action": "HOLD",
+  "conviction": 55.1,
+  "status": "ok",
+  "as_of": "2026-11-27",
+  "last_price": 1155.0,
+  "unit": "INR"
+ },
+ "HARRMALAYA": {
+  "name": "Harrisons Malayalam (Kerala plantations)",
+  "action": "ACCUMULATE",
+  "conviction": 62.5,
+  "status": "ok",
+  "as_of": "2026-11-27",
+  "last_price": 145.48,
+  "unit": "INR"
+ },
+ "ROBUSTA_ICE": {
+  "name": null,
+  "action": null,
+  "conviction": null,
+  "status": "insufficient_data",
+  "as_of": null,
+  "last_price": null,
+  "unit": null
+ },
+ "ARABICA_CB": {
+  "name": null,
+  "action": null,
+  "conviction": null,
+  "status": "insufficient_data",
+  "as_of": null,
+  "last_price": null,
+  "unit": null
+ },
+ "ROB_CHERRY_KA": {
+  "name": null,
+  "action": null,
+  "conviction": null,
+  "status": "insufficient_data",
+  "as_of": null,
+  "last_price": null,
+  "unit": null
+ },
+ "ROB_PARCH_KA": {
+  "name": null,
+  "action": null,
+  "conviction": null,
+  "status": "insufficient_data",
+  "as_of": null,
+  "last_price": null,
+  "unit": null
+ },
+ "CARDAMOM_SMALL": {
+  "name": "Small Cardamom e-auction avg (Spices Board)",
+  "action": "ACCUMULATE",
+  "conviction": 63.9,
+  "status": "ok",
+  "as_of": "2026-11-28",
+  "last_price": 2873.4495,
+  "unit": "\u20b9/kg"
+ }
+}

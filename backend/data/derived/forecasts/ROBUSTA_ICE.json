@@ -1,0 +1,10 @@
+{
+ "series_id": "ROBUSTA_ICE",
+ "name": "ICE Robusta (Coffee Board daily)",
+ "unit": "US$/t",
+ "generated_at": "2026-11-29T16:21:56.734989+00:00",
+ "model": "LightGBM quantile regression \u00b7 walk-forward \u00b7 naive-blend shrinkage \u00b7 CQR-calibrated bands",
+ "horizons": {},
+ "status": "insufficient_history",
+ "rows": 0
+}

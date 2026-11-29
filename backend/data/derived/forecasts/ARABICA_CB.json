@@ -1,0 +1,10 @@
+{
+ "series_id": "ARABICA_CB",
+ "name": "ICE Arabica (Coffee Board daily)",
+ "unit": "US\u00a2/lb",
+ "generated_at": "2026-11-29T16:21:56.743297+00:00",
+ "model": "LightGBM quantile regression \u00b7 walk-forward \u00b7 naive-blend shrinkage \u00b7 CQR-calibrated bands",
+ "horizons": {},
+ "status": "insufficient_history",
+ "rows": 0
+}
