@@ -61,8 +61,8 @@ class ScreenshotTest {
         rule.onRoot().captureRoboImage("build/screens/$file.png")
     }
 
-    @Test fun advisorDashboard() = open(null, "CONVICTION", "1_advisor_dashboard")
-    @Test fun proTerminal() = open("Terminal", "ML forecast", "2_terminal")
-    @Test fun tradeHub() = open("Trade", "Top importers", "3_trade_hub")
-    @Test fun earthRadar() = open("Radar", "USGS seismic", "4_earth_radar")
+    @Test fun advisorDashboard() = open(null, "evidence coverage", "1_advisor_dashboard")
+    @Test fun proTerminal() = open("Terminal", "Held-out MAPE", "2_terminal")
+    @Test fun tradeHub() = open("Trade", "TOP IMPORTERS", "3_trade_hub")
+    @Test fun earthRadar() = open("Radar", "USGS SEISMIC", "4_earth_radar")
 }

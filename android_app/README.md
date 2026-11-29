@@ -8,11 +8,14 @@ TradingView Lightweight Charts (bundled, offline) · Vico · Compose Animation (
 
 ```bash
 cd android_app
-./gradlew assembleDebug                                   # backend = http://10.0.2.2:8000/ (emulator → host)
-./gradlew assembleDebug -PapiBaseUrl=https://your-api/    # bake another backend URL
+./gradlew assembleDebug
 ```
 
-The backend URL can also be changed at runtime from the Advisor screen (tune icon).
+**No server needed.** By default the app reads the data the scheduled workflow publishes to
+`static_api/` in this repository (via raw.githubusercontent.com — `main` first, then the development
+branch). To use a live FastAPI backend instead, tap the tune icon on the Advisor screen and enter its URL
+(e.g. `http://192.168.1.20:8000/` after `uvicorn backend.api.main:app --host 0.0.0.0`); "Use published"
+switches back. Build-time override: `-PstaticDataUrls=https://…/static_api/`.
 Requires JDK 17+ and Android SDK 35.
 
 ## Screens
