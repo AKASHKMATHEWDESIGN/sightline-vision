@@ -1,0 +1,3 @@
+data/coffeeboard/*.pdf
+data/coffeeboard/*.html
+__pycache__/
