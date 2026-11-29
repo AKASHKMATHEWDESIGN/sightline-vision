@@ -16,8 +16,12 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0.0"
-        val apiBaseUrl = (project.findProperty("apiBaseUrl") as String?) ?: "http://10.0.2.2:8000/"
-        buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
+        // Published static data (no server needed), tried in order: default branch, then the
+        // development branch. Override: -PstaticDataUrls=https://…/static_api/,https://…
+        val raw = "https://raw.githubusercontent.com/akashkmathewdesign/sightline-vision/refs/heads"
+        val staticUrls = (project.findProperty("staticDataUrls") as String?)
+            ?: "$raw/main/static_api/,$raw/claude/business-feasibility-framework-xuiu78/static_api/"
+        buildConfigField("String", "STATIC_DATA_URLS", "\"$staticUrls\"")
     }
 
     buildTypes {
@@ -51,7 +55,7 @@ android {
             // Robolectric + Roborazzi screenshot tests render the real UI against a live backend
             it.systemProperty("roborazzi.test.record", "true")
             it.systemProperty("robolectric.dependency.repo.url", "https://maven-central.storage-download.googleapis.com/maven2/")
-            it.systemProperty("sightline.test.api", (project.findProperty("testApiUrl") as String?) ?: "http://127.0.0.1:8000/")
+            it.systemProperty("sightline.test.api", (project.findProperty("testApiUrl") as String?) ?: "published")
             it.maxHeapSize = "3g"
         }
     }

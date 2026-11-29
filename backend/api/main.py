@@ -237,13 +237,15 @@ def ohlcv(request: Request, series_id: str, days: int = Query(400, ge=30, le=400
     if s.empty:
         return envelope({"meta": meta, "candles": []}, notes=["No verified data for this series yet"], stale=True)
     num = s.select_dtypes("number")
-    ind = indicators(num.asfreq("D").ffill(limit=5)).reindex(num.index)
+    # indicators need a window; very short series (e.g. a board quote archive that started today)
+    # are returned as plain prices without overlays
+    ind = indicators(num.asfreq("D").ffill(limit=5)).reindex(num.index) if len(num) >= 30 else num.copy()
     start = num.index.max() - pd.Timedelta(days=days)
     ind = ind[ind.index >= start]
     candles = [{"t": str(d.date()), "o": _f(r.get("open"), r.close), "h": _f(r.get("high"), r.close),
                 "l": _f(r.get("low"), r.close), "c": float(r.close), "v": _f(r.get("volume"))}
                for d, r in ind.iterrows() if not pd.isna(r.close)]
-    over = {k: [{"t": str(d.date()), "v": float(v)} for d, v in ind[k].dropna().items()]
+    over = {k: [{"t": str(d.date()), "v": float(v)} for d, v in ind[k].dropna().items()] if k in ind else []
             for k in ("ema20", "ema50", "ema200", "bb_high", "bb_low")}
     fc = _derived("forecasts", series_id)
     cone = fc.get("cone") if fc and fc.get("status") == "ok" else None

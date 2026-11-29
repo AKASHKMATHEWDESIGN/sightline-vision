@@ -31,7 +31,9 @@ class ScreenshotTest {
 
     private fun container(): AppContainer =
         AppContainer(ApplicationProvider.getApplicationContext()).also {
-            it.setBaseUrl(System.getProperty("sightline.test.api") ?: "http://127.0.0.1:8000/")
+            // "published" = render from the static JSON the app uses by default; otherwise a live backend URL
+            val src = System.getProperty("sightline.test.api") ?: "published"
+            it.setLiveUrl(if (src == "published") "" else src)
         }
 
     /** Infinite animations (shimmer, Lottie, live dot) never go idle: drive the clock by hand. */

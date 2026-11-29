@@ -142,7 +142,7 @@ fun DashboardScreen(hero: HeroScopes, onOpenTerminal: (String) -> Unit) {
                 when {
                     loading || (d == null && watch.loading) -> SkeletonCard(lines = 8)
                     d == null || d.status != "ok" -> GlassCard { EmptyRadar(watch.meta?.notes?.firstOrNull()
-                        ?: "No signal yet. Run the backend pipeline, then pull to refresh.") }
+                        ?: "No data reached the app. Check your internet connection, then tap refresh.") }
                     else -> HeroDossier(d, hero, onOpenTerminal)
                 }
             }
@@ -158,8 +158,8 @@ fun DashboardScreen(hero: HeroScopes, onOpenTerminal: (String) -> Unit) {
         item { Gap(24) }
     }
 
-    if (showSettings) BackendDialog(container.baseUrl, onDismiss = { showSettings = false }) {
-        container.setBaseUrl(it); showSettings = false; vm.refresh()
+    if (showSettings) BackendDialog(container.liveUrl, container.sourceLabel, onDismiss = { showSettings = false }) {
+        container.setLiveUrl(it); showSettings = false; vm.refresh()
     }
 }
 
@@ -281,19 +281,28 @@ private fun WatchCard(r: WatchRow, q: Quote?, index: Int, hero: HeroScopes, onCl
 }
 
 @Composable
-private fun BackendDialog(current: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+private fun BackendDialog(current: String, label: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
     var url by remember { mutableStateOf(current) }
     AlertDialog(
         onDismissRequest = onDismiss, containerColor = Palette.Glass,
-        title = { Text("Backend URL", style = Type.FigureSm) },
+        title = { Text("Data source", style = Type.FigureSm) },
         text = {
             Column {
-                Text("FastAPI server (uvicorn backend.api.main:app). Emulator → host: http://10.0.2.2:8000/", style = Type.Mono)
+                Text("Now: $label", style = Type.Mono.copy(color = Palette.Emerald))
                 Gap(8)
-                OutlinedTextField(url, { url = it }, singleLine = true)
+                Text("Leave empty to use the published data (updated by the scheduled GitHub workflow, no server needed). " +
+                    "Or enter a live FastAPI backend, e.g. http://192.168.1.20:8000/ (uvicorn backend.api.main:app --host 0.0.0.0).",
+                    style = Type.Mono)
+                Gap(8)
+                OutlinedTextField(url, { url = it }, singleLine = true, placeholder = { Text("published data") })
             }
         },
         confirmButton = { TextButton({ onSave(url) }) { Text("Save", color = Palette.Emerald) } },
-        dismissButton = { TextButton(onDismiss) { Text("Cancel", color = Palette.Slate) } },
+        dismissButton = {
+            Row {
+                TextButton({ onSave("") }) { Text("Use published", color = Palette.Sky) }
+                TextButton(onDismiss) { Text("Cancel", color = Palette.Slate) }
+            }
+        },
     )
 }
