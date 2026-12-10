@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ezin Serah</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:wght@500&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; background: #1a1411; display: grid; place-items: center; overflow: hidden; }
+  canvas { width: min(100vw, 100vh); height: min(100vw, 100vh); display: block; }
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1080" aria-label="Ezin Serah — golden stardust name animation"></canvas>
+<script>
+(() => {
+'use strict';
+const FIRST = 'Ezin', SECOND = 'SERAH';
+const L = 8.6;                       // loop length (s) — the animation repeats seamlessly
+const W = 1080, H = 1080, CX = W / 2;
+const cvs = document.getElementById('c'), ctx = cvs.getContext('2d', { alpha: false });
+
+/* ---------- helpers ---------- */
+function cubicBezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = t => ((ax * t + bx) * t + cx) * t, sy = t => ((ay * t + by) * t + cy) * t;
+  return x => { if (x <= 0) return 0; if (x >= 1) return 1; let lo = 0, hi = 1, t = x; for (let i = 0; i < 20; i++) { t = (lo + hi) / 2; if (sx(t) < x) lo = t; else hi = t; } return sy(t); };
+}
+const E_INOUT = cubicBezier(0.65, 0, 0.35, 1), E_SOFT = cubicBezier(0.45, 0, 0.25, 1);
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (t, a, b, e = E_INOUT) => e(clamp((t - a) / (b - a)));
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+const TAU = Math.PI * 2, w0 = TAU / L;   // base angular frequency → everything periodic in L
+
+let G = null;
+
+function goldGrad(g, y0, y1) {
+  const gr = g.createLinearGradient(0, y0, W * 0.12, y1);
+  gr.addColorStop(0, '#e9c08f'); gr.addColorStop(0.35, '#bf825d'); gr.addColorStop(0.55, '#f0c9a6');
+  gr.addColorStop(0.75, '#ad6e50'); gr.addColorStop(1, '#d39a70');
+  return gr;
+}
+
+function build() {
+  G = {};
+  const rnd = mulberry32(31337);
+
+  // background (static — keeps the GIF small)
+  const bg = mk(W, H), b = bg.getContext('2d');
+  const g1 = b.createRadialGradient(CX, H * 0.47, 0, CX, H * 0.5, W * 0.78);
+  g1.addColorStop(0, '#fdf8f1'); g1.addColorStop(0.45, '#f6e8da'); g1.addColorStop(0.8, '#efd5c9'); g1.addColorStop(1, '#e4c0b4');
+  b.fillStyle = g1; b.fillRect(0, 0, W, H);
+  const g2 = b.createLinearGradient(0, 0, W, H);
+  g2.addColorStop(0, 'rgba(255,255,255,0.25)'); g2.addColorStop(0.5, 'rgba(255,255,255,0)'); g2.addColorStop(1, 'rgba(190,130,110,0.12)');
+  b.fillStyle = g2; b.fillRect(0, 0, W, H);
+  G.bg = bg;
+
+  // name layers
+  const fsE = 330, yE = H * 0.47, fsS = 74, yS = H * 0.47 + 170, track = fsS * 0.55;
+  const mkText = (draw) => { const c = mk(W, H), g = c.getContext('2d'); draw(g); return c; };
+  const drawFirst = (g, fill) => {
+    g.font = `${fsE}px "Great Vibes", "Alex Brush", cursive`; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    if (fill) { g.shadowColor = 'rgba(120,70,40,0.28)'; g.shadowBlur = 14; g.shadowOffsetY = 5; g.fillStyle = goldGrad(g, yE - fsE * 0.7, yE + fsE * 0.2); }
+    g.fillText(FIRST, CX, yE + fsE * 0.22);
+  };
+  const drawSecond = (g, fill) => {
+    g.font = `500 ${fsS}px "Cormorant Garamond", Georgia, serif`; g.textBaseline = 'alphabetic';
+    const ws = [...SECOND].map(ch => g.measureText(ch).width);
+    let x = CX - (ws.reduce((a, c) => a + c, 0) + track * (ws.length - 1)) / 2;
+    if (fill) { g.shadowColor = 'rgba(120,70,40,0.22)'; g.shadowBlur = 8; g.shadowOffsetY = 3; g.fillStyle = goldGrad(g, yS - fsS, yS); }
+    [...SECOND].forEach((ch, i) => { g.fillText(ch, x, yS); x += ws[i] + track; });
+  };
+  G.first = mkText(g => drawFirst(g, true));
+  G.second = mkText(g => drawSecond(g, true));
+  G.work = mk(W, H);
+
+  // sample target points from the glyphs
+  const sample = (draw, step, max) => {
+    const c = mkText(g => { g.fillStyle = '#000'; draw(g, false); });
+    const d = c.getContext('2d').getImageData(0, 0, W, H).data, pts = [];
+    for (let y = 0; y < H; y += step) for (let x = 0; x < W; x += step) {
+      const jx = x + (rnd() - 0.5) * step, jy = y + (rnd() - 0.5) * step;
+      if (d[((jy | 0) * W + (jx | 0)) * 4 + 3] > 140) pts.push([jx, jy]);
+    }
+    for (let i = pts.length - 1; i > 0; i--) { const j = (rnd() * (i + 1)) | 0; [pts[i], pts[j]] = [pts[j], pts[i]]; }
+    return pts.slice(0, max);
+  };
+  const pE = sample(drawFirst, 4, 1300), pS = sample(drawSecond, 3, 420);
+  const xs = pE.map(p => p[0]), minX = Math.min(...xs), maxX = Math.max(...xs);
+  const xs2 = pS.map(p => p[0]), minX2 = Math.min(...xs2), maxX2 = Math.max(...xs2);
+  G.glints = pE.slice(0, 7).concat(pS.slice(0, 2));
+
+  const cols = ['#d7a574', '#e9c79c', '#c98d69', '#f4dcb7', '#b9805a'];
+  const P = [];
+  const add = (tx, ty, arrive, leave, size) => {
+    // scattered "home" position with a gentle periodic orbit
+    P.push({ tx, ty, hx: rnd() * W, hy: rnd() * H, r: 10 + rnd() * 40, ph: rnd() * TAU, k: 1 + ((rnd() * 2) | 0),
+      arrive, leave, size, col: cols[(rnd() * cols.length) | 0], tw: 1 + ((rnd() * 3) | 0), tph: rnd() * TAU, curve: (rnd() - 0.5) * 260 });
+  };
+  // Ezin gathers left→right like a pen stroke; SERAH follows
+  pE.forEach(([x, y]) => { const u = (x - minX) / (maxX - minX); add(x, y, 0.6 + u * 1.5 + rnd() * 0.35, 7.25 + rnd() * 0.35, 2.4 + rnd() * 2.2); });
+  pS.forEach(([x, y]) => { const u = (x - minX2) / (maxX2 - minX2); add(x, y, 3.1 + u * 0.9 + rnd() * 0.3, 7.3 + rnd() * 0.3, 1.8 + rnd() * 1.6); });
+  for (let i = 0; i < 70; i++) add(null, null, 99, 99, 1.6 + rnd() * 3.5);   // ambient dust
+  G.P = P;
+
+  // glow sprite
+  const s = mk(64, 64), sg = s.getContext('2d'), rg = sg.createRadialGradient(32, 32, 0, 32, 32, 32);
+  rg.addColorStop(0, 'rgba(255,250,235,1)'); rg.addColorStop(0.2, 'rgba(255,226,180,0.8)'); rg.addColorStop(0.55, 'rgba(236,190,130,0.18)'); rg.addColorStop(1, 'rgba(236,190,130,0)');
+  sg.fillStyle = rg; sg.fillRect(0, 0, 64, 64);
+  sg.globalCompositeOperation = 'lighter'; sg.fillStyle = 'rgba(255,245,225,0.6)';
+  sg.fillRect(4, 31, 56, 2); sg.fillRect(31, 4, 2, 56);
+  G.glow = s;
+}
+
+function render(t) {
+  t = ((t % L) + L) % L;
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+  ctx.drawImage(G.bg, 0, 0);
+
+  const solidE = seg(t, 2.75, 3.7, E_SOFT) * (1 - seg(t, 7.0, 7.6, E_SOFT));
+  const solidS = seg(t, 4.0, 4.8, E_SOFT) * (1 - seg(t, 7.0, 7.6, E_SOFT));
+
+  // particles
+  for (const p of G.P) {
+    const a = w0 * p.k * t + p.ph;
+    const hx = p.hx + Math.cos(a) * p.r, hy = p.hy + Math.sin(a) * p.r - Math.sin(w0 * t) * 12;
+    let x = hx, y = hy, alpha = 0.55 + 0.45 * Math.sin(w0 * p.tw * t + p.tph), size = p.size;
+    if (p.tx !== null) {
+      const inU = seg(t, p.arrive, p.arrive + 1.15, E_INOUT), outU = seg(t, p.leave, p.leave + 1.1, E_INOUT);
+      const u = inU * (1 - outU);
+      const bend = Math.sin(Math.PI * u) * p.curve;
+      x = lerp(hx, p.tx, u) + bend * 0.6; y = lerp(hy, p.ty, u) - bend * 0.3;
+      // once the crisp script appears, the dust that formed it fades back
+      const solid = p.ty > H * 0.55 ? solidS : solidE;
+      alpha = lerp(alpha, 1, u) * (1 - solid * 0.92);
+      size = lerp(size, size * 0.85, u);
+    }
+    if (alpha < 0.02) continue;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = p.col;
+    ctx.beginPath(); ctx.arc(x, y, size, 0, TAU); ctx.fill();
+    if (size > 3.6) { ctx.globalAlpha = alpha * 0.35; ctx.drawImage(G.glow, x - size * 3, y - size * 3, size * 6, size * 6); }
+  }
+  ctx.globalAlpha = 1;
+
+  // crisp name + passing light
+  if (solidE > 0.003) {
+    const w = G.work.getContext('2d');
+    w.globalCompositeOperation = 'copy'; w.drawImage(G.first, 0, 0);
+    const sh = seg(t, 4.9, 6.2, E_INOUT);
+    if (sh > 0 && sh < 1) {
+      w.globalCompositeOperation = 'source-atop';
+      const bx = lerp(150, 930, sh), g = w.createLinearGradient(bx - 110, 680, bx + 110, 300);
+      g.addColorStop(0, 'rgba(255,225,205,0)'); g.addColorStop(0.45, 'rgba(255,216,192,0.55)');
+      g.addColorStop(0.5, 'rgba(255,251,242,0.95)'); g.addColorStop(0.55, 'rgba(255,216,192,0.55)'); g.addColorStop(1, 'rgba(255,225,205,0)');
+      w.fillStyle = g; w.fillRect(0, 0, W, H);
+    }
+    w.globalCompositeOperation = 'source-over';
+    ctx.globalAlpha = solidE; ctx.drawImage(G.work, 0, 0);
+  }
+  if (solidS > 0.003) { ctx.globalAlpha = solidS; ctx.drawImage(G.second, 0, 0); }
+  ctx.globalAlpha = 1;
+
+  // twinkling stars on the letters
+  ctx.globalCompositeOperation = 'screen';
+  G.glints.forEach(([x, y], i) => {
+    const s0 = 5.4 + i * 0.22, a = Math.sin(Math.PI * clamp((t - s0) / 0.7));
+    if (a <= 0) return;
+    const z = 46 * a; ctx.globalAlpha = a; ctx.drawImage(G.glow, x - z / 2, y - z / 2, z, z);
+  });
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+}
+
+/* ---------- boot: loop in the browser, and expose a hook for GIF export ---------- */
+const ready = (async () => {
+  try {
+    await Promise.race([Promise.all([
+      document.fonts.load('330px "Great Vibes"', FIRST),
+      document.fonts.load('500 74px "Cormorant Garamond"', SECOND)]), new Promise(r => setTimeout(r, 5000))]);
+    await document.fonts.ready;
+  } catch (e) {}
+  build();
+})();
+window.__stardust = { ready, render: t => render(t), loop: L };
+ready.then(() => {
+  const q = parseFloat(new URLSearchParams(location.search).get('t'));
+  if (!isNaN(q)) { render(q); return; }
+  const t0 = performance.now();
+  const tick = now => { render((now - t0) / 1000); requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+});
+})();
+</script>
+</body>
+</html>
