@@ -1,0 +1,1373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ezin Serah</title>
+<meta name="description" content="A looping name announcement for Ezin Serah.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #5a4232;
+    --ink-soft: #8a6a55;
+    --glass: rgba(255, 249, 242, 0.62);
+    --glass-line: rgba(255, 255, 255, 0.75);
+    --gold: #b98a55;
+    --gold-hi: #e9cfa1;
+    --letterbox: #17110e;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: radial-gradient(ellipse at center, #2a1f19 0%, var(--letterbox) 70%);
+    color: var(--ink);
+    font-family: "Cormorant Garamond", Georgia, serif;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage {
+    display: block;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.45);
+    background: #f6ede2;
+  }
+  body.cursor-hidden { cursor: none; }
+
+  /* ---------- Floating control bar ---------- */
+  .bar {
+    position: fixed;
+    left: 50%;
+    bottom: max(20px, env(safe-area-inset-bottom));
+    transform: translate(-50%, 0);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px;
+    border-radius: 999px;
+    background: var(--glass);
+    border: 1px solid var(--glass-line);
+    box-shadow: 0 12px 40px rgba(60, 35, 20, 0.28), inset 0 1px 0 rgba(255,255,255,0.8);
+    backdrop-filter: blur(18px) saturate(1.3);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3);
+    transition: opacity .6s cubic-bezier(.22,1,.36,1), transform .6s cubic-bezier(.22,1,.36,1);
+    z-index: 10;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .bar.hidden { opacity: 0; transform: translate(-50%, 24px); pointer-events: none; }
+  .bar .progress {
+    position: absolute; left: 22px; right: 22px; top: -1px; height: 2px; border-radius: 2px;
+    background: rgba(185,138,85,0.18); overflow: hidden;
+  }
+  .bar .progress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #c9976b, #f1d6ad, #c9976b); }
+  .btn {
+    appearance: none; border: 0; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 8px;
+    height: 40px; padding: 0 16px; border-radius: 999px;
+    font: 600 15px/1 "Cormorant Garamond", Georgia, serif;
+    letter-spacing: .08em;
+    color: var(--ink);
+    background: transparent;
+    transition: background .25s, color .25s, transform .2s;
+    white-space: nowrap;
+  }
+  .btn:hover { background: rgba(255,255,255,0.7); }
+  .btn:active { transform: scale(.97); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .btn svg { width: 16px; height: 16px; flex: none; }
+  .btn.primary {
+    color: #fffaf3;
+    background: linear-gradient(135deg, #c79a68, #a87648);
+    box-shadow: 0 4px 14px rgba(150, 100, 55, 0.35), inset 0 1px 0 rgba(255,255,255,0.35);
+  }
+  .btn.primary:hover { background: linear-gradient(135deg, #d3a774, #b07d4d); }
+  .btn.icon { width: 40px; padding: 0; justify-content: center; }
+  .seg { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(185,138,85,0.12); }
+  .seg .btn { height: 34px; padding: 0 12px; font-size: 14px; }
+  .seg .btn[aria-pressed="true"] { background: #fffaf3; box-shadow: 0 2px 8px rgba(120,80,40,0.18); }
+  .sep { width: 1px; height: 22px; background: rgba(120, 85, 55, 0.2); margin: 0 2px; }
+  .fmt { font-weight: 500; opacity: .75; font-size: 13px; }
+
+  .rec {
+    position: fixed; top: 16px; right: 16px; z-index: 11;
+    display: none; align-items: center; gap: 8px;
+    padding: 6px 12px; border-radius: 999px;
+    background: rgba(20, 14, 11, 0.55); color: #f4e6d4;
+    font: 500 13px/1 system-ui, sans-serif; letter-spacing: .06em;
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  }
+  .rec.on { display: inline-flex; }
+  .rec b { width: 8px; height: 8px; border-radius: 50%; background: #e05a4f; animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .3; } }
+
+  .toast {
+    position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+    padding: 10px 16px; border-radius: 12px; z-index: 12;
+    background: rgba(255,249,242,0.92); color: var(--ink);
+    font: 500 14px/1.35 system-ui, sans-serif; box-shadow: 0 8px 30px rgba(0,0,0,0.25);
+    max-width: calc(100vw - 32px); text-align: center;
+    opacity: 0; transition: opacity .4s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+
+  @media (max-width: 560px) {
+    .btn .lbl { display: none; }
+    .btn { padding: 0 12px; }
+    .btn.primary .lbl { display: inline; }
+  }
+</style>
+</head>
+<body>
+<canvas id="stage" aria-label="Ezin Serah name announcement animation"></canvas>
+
+<div class="rec" id="rec"><b></b><span id="recTxt">Recording 0.0s / 15s</span></div>
+<div class="toast" id="toast"></div>
+
+<div class="bar" id="bar" role="toolbar" aria-label="Playback controls">
+  <div class="progress"><i id="prog"></i></div>
+  <button class="btn primary" id="playBtn" title="Play (Space)">
+    <svg id="playIco" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15l13-7.5z"/></svg>
+    <span class="lbl" id="playLbl">Play</span>
+  </button>
+  <div class="sep"></div>
+  <div class="seg" role="group" aria-label="Aspect ratio">
+    <button class="btn" id="ar169" aria-pressed="true" title="16:9 Landscape">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="6.5" width="19" height="11" rx="1.5"/></svg>
+      <span class="lbl">16:9</span>
+    </button>
+    <button class="btn" id="ar916" aria-pressed="false" title="9:16 Vertical (Instagram / TikTok)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="7" y="2.5" width="10" height="19" rx="1.5"/></svg>
+      <span class="lbl">9:16</span>
+    </button>
+  </div>
+  <button class="btn icon" id="muteBtn" title="Mute / unmute" aria-pressed="false">
+    <svg id="muteIco" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></svg>
+  </button>
+  <div class="sep"></div>
+  <button class="btn" id="dlBtn" title="Record the full 15s reveal at 60fps and download it">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg>
+    <span class="lbl">Download Video</span> <span class="fmt" id="fmt">(.webm)</span>
+  </button>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* =========================================================
+   Config
+   ========================================================= */
+const DUR = 15;                 // seconds
+const FPS = 60;
+const NAME_FIRST = 'Ezin';
+const NAME_SECOND = 'SERAH';
+const TAGLINE = 'Welcome to the world';
+const F_SCRIPT = '"Great Vibes", "Alex Brush", "Snell Roundhand", cursive';
+const F_SERIF = '"Cormorant Garamond", "Cormorant", Garamond, Georgia, serif';
+
+/* =========================================================
+   Easing (true cubic-bezier, solved by bisection)
+   ========================================================= */
+function cubicBezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = t => ((ax * t + bx) * t + cx) * t;
+  const sy = t => ((ay * t + by) * t + cy) * t;
+  return x => {
+    if (x <= 0) return 0; if (x >= 1) return 1;
+    let lo = 0, hi = 1, t = x;
+    for (let i = 0; i < 22; i++) { t = (lo + hi) / 2; if (sx(t) < x) lo = t; else hi = t; }
+    return sy(t);
+  };
+}
+const E_INOUT = cubicBezier(0.65, 0, 0.35, 1);
+const E_OUT   = cubicBezier(0.16, 1, 0.3, 1);
+const E_SOFT  = cubicBezier(0.45, 0, 0.25, 1);
+const E_PEN   = cubicBezier(0.42, 0.05, 0.3, 1);
+const E_LIN   = x => x;
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (t, a, b, e = E_INOUT) => e(clamp((t - a) / (b - a)));
+function mulberry32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const mk = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
+
+/* =========================================================
+   Canvas & geometry
+   ========================================================= */
+const cvs = document.getElementById('stage');
+const ctx = cvs.getContext('2d', { alpha: false });
+let W = 1920, H = 1080, S = 1080, CX = 960, CY = 540, portrait = false;
+let G = null;            // built geometry/caches for current aspect
+let fontsReady = false;
+
+function setAspect(a) {
+  portrait = a === 'portrait';
+  const square = a === 'square';
+  W = portrait || square ? 1080 : 1920; H = portrait ? 1920 : 1080;
+  cvs.width = W; cvs.height = H;
+  S = Math.min(W, H); CX = W / 2; CY = H / 2;
+  fit();
+  if (fontsReady) build();
+  if (!state.playing) renderStill();
+}
+
+function fit() {
+  const vw = innerWidth, vh = innerHeight, ar = W / H;
+  let w = vw, h = vw / ar;
+  if (h > vh) { h = vh; w = vh * ar; }
+  cvs.style.width = Math.floor(w) + 'px';
+  cvs.style.height = Math.floor(h) + 'px';
+}
+addEventListener('resize', fit);
+
+/* ---------- polyline helpers ---------- */
+function makeEl(pts, t0, t1, cls, ease = E_SOFT) {
+  const n = pts.length / 2, cum = new Float32Array(n);
+  for (let i = 1; i < n; i++) {
+    const dx = pts[2 * i] - pts[2 * i - 2], dy = pts[2 * i + 1] - pts[2 * i - 1];
+    cum[i] = cum[i - 1] + Math.hypot(dx, dy);
+  }
+  return { pts, cum, total: cum[n - 1], t0, t1, cls, ease };
+}
+function tracePartial(path, el, p) {
+  if (p <= 0) return;
+  const { pts, cum, total } = el, n = cum.length, target = total * p;
+  path.moveTo(pts[0], pts[1]);
+  for (let i = 1; i < n; i++) {
+    if (cum[i] <= target) { path.lineTo(pts[2 * i], pts[2 * i + 1]); continue; }
+    const f = (target - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1);
+    path.lineTo(lerp(pts[2 * i - 2], pts[2 * i], f), lerp(pts[2 * i - 1], pts[2 * i + 1], f));
+    break;
+  }
+}
+function headOf(el, p) {
+  const { pts, cum, total } = el, target = total * clamp(p);
+  for (let i = 1; i < cum.length; i++) {
+    if (cum[i] >= target) {
+      const f = (target - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1);
+      return [lerp(pts[2 * i - 2], pts[2 * i], f), lerp(pts[2 * i - 1], pts[2 * i + 1], f)];
+    }
+  }
+  return [pts[pts.length - 2], pts[pts.length - 1]];
+}
+function quadPts(out, x0, y0, cx, cy, x1, y1, n, skipFirst) {
+  for (let i = skipFirst ? 1 : 0; i <= n; i++) {
+    const t = i / n, u = 1 - t;
+    out.push(u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1);
+  }
+}
+function circlePts(x, y, r, n = 24, a0 = -Math.PI / 2) {
+  const o = [];
+  for (let i = 0; i <= n; i++) { const a = a0 + i / n * Math.PI * 2; o.push(x + Math.cos(a) * r, y + Math.sin(a) * r); }
+  return o;
+}
+
+/* =========================================================
+   BUILD: everything that depends on canvas size
+   ========================================================= */
+const ARCH_T0 = 3.0, ARCH_T1 = 5.7;
+
+function build() {
+  const rnd = mulberry32(20241119);
+  G = {};
+
+  /* ----- layout ----- */
+  const archW = portrait ? W * 0.80 : H * 0.68;
+  const archH = portrait ? Math.min(H * 0.60, archW * 1.42) : H * 0.83;
+  const r = archW / 2;
+  const yb = CY + archH / 2 + (portrait ? 0 : H * 0.005);
+  const yt = yb - archH;
+  const ys = yt + r;
+  const hs = yb - ys;                      // straight section length
+  const L = hs + Math.PI * r / 2;          // length of one side
+  Object.assign(G, { archW, archH, r, yb, yt, ys });
+
+  const vinePt = (side, s) => {
+    if (s < hs) return { x: CX + side * r, y: yb - s, tx: 0, ty: -1, nx: side, ny: 0 };
+    const th = (s - hs) / r;
+    return { x: CX + side * r * Math.cos(th), y: ys - r * Math.sin(th),
+             tx: -side * Math.sin(th), ty: -Math.cos(th), nx: side * Math.cos(th), ny: -Math.sin(th) };
+  };
+  const amp = S * 0.0085, lambda = L / 6.5;
+  const taper = s => Math.min(1, s / (0.10 * L)) * Math.min(1, (L - s) / (0.07 * L));
+  const offA = s => amp * Math.sin(2 * Math.PI * s / lambda) * taper(s);
+  const offB = s => amp * Math.sin(2 * Math.PI * s / lambda + Math.PI) * taper(s) * 0.9;
+
+  const els = [];
+  const vineEase = E_INOUT;
+  const vineProgressInv = f => { // time at which the main vine head reaches fraction f
+    let lo = ARCH_T0, hi = ARCH_T1;
+    for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; if (seg(m, ARCH_T0, ARCH_T1, vineEase) < f) lo = m; else hi = m; }
+    return lo;
+  };
+
+  // Gold gradients
+  const goldV = ctx.createLinearGradient(0, yt - S * 0.05, 0, yb + S * 0.05);
+  goldV.addColorStop(0, '#c99a5e'); goldV.addColorStop(0.3, '#e8cf9c');
+  goldV.addColorStop(0.55, '#b8874f'); goldV.addColorStop(0.8, '#dcb987'); goldV.addColorStop(1, '#a87947');
+  G.goldV = goldV;
+
+  G.mainVines = [];
+  for (const side of [-1, 1]) {
+    const N = 260, a = [], b = [], inner = [];
+    for (let i = 0; i <= N; i++) {
+      const s = i / N * L, p = vinePt(side, s);
+      const oa = offA(s), ob = offB(s);
+      a.push(p.x + p.nx * oa, p.y + p.ny * oa);
+      b.push(p.x + p.nx * ob, p.y + p.ny * ob);
+      const io = -S * 0.026;
+      if (s > L * 0.03) inner.push(p.x + p.nx * io, p.y + p.ny * io);
+    }
+    const ea = makeEl(a, ARCH_T0, ARCH_T1, 'main', vineEase);
+    els.push(ea); G.mainVines.push(ea);
+    els.push(makeEl(b, ARCH_T0 + 0.12, ARCH_T1 + 0.05, 'fine', vineEase));
+    els.push(makeEl(inner, ARCH_T0 + 0.35, ARCH_T1 + 0.25, 'hair', vineEase));
+
+    /* leaves */
+    const nLeaves = 11;
+    for (let k = 0; k < nLeaves; k++) {
+      const f = 0.06 + k * (0.86 / (nLeaves - 1)) + (rnd() - 0.5) * 0.02;
+      const s = f * L, p = vinePt(side, s), o = offA(s);
+      const bx = p.x + p.nx * o, by = p.y + p.ny * o;
+      const out = (k % 2 === 0) ? 1 : -1;
+      const al = (44 + rnd() * 16) * Math.PI / 180;
+      let dx = p.tx * Math.cos(al) + p.nx * out * Math.sin(al);
+      let dy = p.ty * Math.cos(al) + p.ny * out * Math.sin(al);
+      const dl = Math.hypot(dx, dy); dx /= dl; dy /= dl;
+      const len = S * (0.036 + rnd() * 0.014) * (out < 0 ? 0.78 : 1) * (1 - f * 0.25);
+      const wid = len * 0.36;
+      const px = -dy, py = dx;
+      const sx = bx + dx * len * 0.2, sy = by + dy * len * 0.2;
+      const tx = sx + dx * len, ty = sy + dy * len;
+      const mx = sx + dx * len * 0.45, my = sy + dy * len * 0.45;
+      const leaf = [bx, by];
+      quadPts(leaf, bx, by, (bx + sx) / 2 + px * len * 0.03, (by + sy) / 2 + py * len * 0.03, sx, sy, 4, true);
+      quadPts(leaf, sx, sy, mx + px * wid * 1.25, my + py * wid * 1.25, tx, ty, 18, true);
+      quadPts(leaf, tx, ty, mx - px * wid * 1.25, my - py * wid * 1.25, sx, sy, 18, true);
+      const t0 = vineProgressInv(f) + 0.04;
+      els.push(makeEl(leaf, t0, t0 + 0.65, 'leaf', E_SOFT));
+      const vein = [];
+      quadPts(vein, sx + dx * len * 0.08, sy + dy * len * 0.08, mx + px * wid * 0.18, my + py * wid * 0.18, sx + dx * len * 0.78, sy + dy * len * 0.78, 10, false);
+      els.push(makeEl(vein, t0 + 0.3, t0 + 0.85, 'hair', E_SOFT));
+
+      // tiny berry pair on some outer leaves
+      if (out > 0 && k % 4 === 2) {
+        const qx = bx - px * len * 0.25 * side + dx * len * 0.1, qy = by - py * len * 0.25 * side + dy * len * 0.1;
+        els.push(makeEl(circlePts(qx + p.nx * S * 0.012, qy + p.ny * S * 0.012, S * 0.0042, 18), t0 + 0.25, t0 + 0.7, 'fine'));
+        els.push(makeEl(circlePts(qx + p.nx * S * 0.022 + p.tx * S * 0.008, qy + p.ny * S * 0.022 + p.ty * S * 0.008, S * 0.0032, 16), t0 + 0.35, t0 + 0.8, 'fine'));
+      }
+    }
+
+    /* tendrils (curls) */
+    for (const [f, sizeK, outDir] of [[0.0, 1.25, 1], [0.3, 0.9, 1], [0.58, 0.75, -1], [0.78, 0.7, 1]]) {
+      const s = Math.max(0.001, f * L), p = vinePt(side, s);
+      const R = S * 0.024 * sizeK;
+      const bx = p.x, by = p.y;
+      const ccx = bx + p.nx * outDir * R * 1.15 + p.tx * R * (f === 0 ? -0.6 : 0.55);
+      const ccy = by + p.ny * outDir * R * 1.15 + p.ty * R * (f === 0 ? -0.6 : 0.55);
+      const r0 = Math.hypot(bx - ccx, by - ccy);
+      const a0 = Math.atan2(by - ccy, bx - ccx);
+      const cw = (side * outDir) > 0 ? 1 : -1;
+      const pts = [];
+      for (let i = 0; i <= 70; i++) {
+        const u = i / 70, ang = a0 + u * Math.PI * 2.3 * cw * (f === 0 ? -1 : 1), rr = r0 * (1 - 0.82 * u);
+        pts.push(ccx + Math.cos(ang) * rr, ccy + Math.sin(ang) * rr);
+      }
+      const t0 = vineProgressInv(Math.max(f, 0.02));
+      els.push(makeEl(pts, t0 + 0.05, t0 + 0.95, 'fine', E_SOFT));
+    }
+
+    /* base bloom */
+    addBloom(els, CX + side * r, yb + S * 0.004, S * 0.021, 5, 4.75, side * 0.3);
+  }
+
+  /* top bloom & sprigs */
+  addBloom(els, CX, yt, S * 0.03, 6, 5.25, 0);
+  for (const side of [-1, 1]) {
+    for (let j = 0; j < 2; j++) {
+      const bx = CX + side * S * (0.034 + j * 0.03), by = yt + S * (0.003 + j * 0.006);
+      const ang = side > 0 ? -0.35 - j * 0.15 : Math.PI + 0.35 + j * 0.15;
+      const dx = Math.cos(ang), dy = Math.sin(ang), px = -dy, py = dx;
+      const len = S * (0.03 - j * 0.006), wid = len * 0.34;
+      const tx = bx + dx * len, ty = by + dy * len, mx = bx + dx * len * 0.45, my = by + dy * len * 0.45;
+      const leaf = [];
+      quadPts(leaf, bx, by, mx + px * wid * 1.25, my + py * wid * 1.25, tx, ty, 16, false);
+      quadPts(leaf, tx, ty, mx - px * wid * 1.25, my - py * wid * 1.25, bx, by, 16, true);
+      els.push(makeEl(leaf, 5.45 + j * 0.12, 6.1 + j * 0.12, 'leaf', E_SOFT));
+    }
+  }
+
+  G.els = els;
+  G.archDone = Math.max(...els.map(e => e.t1));
+  G.lineW = { main: S * 0.0026, fine: S * 0.0015, leaf: S * 0.0017, hair: S * 0.0009 };
+  G.lineA = { main: 1, fine: 0.9, leaf: 0.95, hair: 0.6 };
+
+  // Cache fully-drawn arch
+  G.archCache = mk(W, H);
+  drawArchTo(G.archCache.getContext('2d'), 99);
+
+  buildSprites(rnd);
+  buildText();
+  buildParticles();
+}
+
+function addBloom(els, x, y, R, nPet, t0, rot) {
+  for (let i = 0; i < nPet; i++) {
+    const a = rot - Math.PI / 2 + i / nPet * Math.PI * 2;
+    const pts = [];
+    for (let k = 0; k <= 30; k++) {
+      const u = k / 30, ang = a + (u - 0.5) * (Math.PI * 2 / nPet) * 0.95;
+      const rr = R * Math.pow(Math.sin(Math.PI * u), 0.75) * (1 + 0.12 * Math.sin(Math.PI * u * 2));
+      pts.push(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr);
+    }
+    els.push(makeEl(pts, t0 + i * 0.07, t0 + 0.6 + i * 0.07, 'leaf', E_SOFT));
+    // inner petal echo
+    const p2 = [];
+    for (let k = 0; k <= 20; k++) {
+      const u = k / 20, ang = a + (u - 0.5) * (Math.PI * 2 / nPet) * 0.55;
+      p2.push(x + Math.cos(ang) * R * 0.55 * Math.sin(Math.PI * u), y + Math.sin(ang) * R * 0.55 * Math.sin(Math.PI * u));
+    }
+    els.push(makeEl(p2, t0 + 0.25 + i * 0.07, t0 + 0.75 + i * 0.07, 'hair', E_SOFT));
+    // pollen dot between petals
+    const ad = a + Math.PI / nPet;
+    els.push(makeEl(circlePts(x + Math.cos(ad) * R * 1.12, y + Math.sin(ad) * R * 1.12, R * 0.06, 12), t0 + 0.5 + i * 0.05, t0 + 0.8 + i * 0.05, 'fine'));
+  }
+  els.push(makeEl(circlePts(x, y, R * 0.16, 22), t0 + 0.1, t0 + 0.6, 'fine'));
+}
+
+function drawArchTo(c, t) {
+  const groups = { main: new Path2D(), fine: new Path2D(), leaf: new Path2D(), hair: new Path2D() };
+  let any = false;
+  for (const el of G.els) {
+    if (t <= el.t0) continue;
+    const p = el.ease(clamp((t - el.t0) / (el.t1 - el.t0)));
+    tracePartial(groups[el.cls], el, p); any = true;
+  }
+  if (!any) return;
+  c.save();
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  c.strokeStyle = G.goldV;
+  c.shadowColor = 'rgba(214, 168, 98, 0.55)';
+  c.shadowBlur = S * 0.007;
+  for (const k of ['hair', 'fine', 'leaf', 'main']) {
+    c.globalAlpha = G.lineA[k];
+    c.lineWidth = G.lineW[k];
+    c.stroke(groups[k]);
+  }
+  c.restore();
+}
+
+/* ---------- sprites: bokeh, grain ---------- */
+function buildSprites() {
+  const sp = {};
+  const disc = (feather, rim, core) => {
+    const c = mk(128, 128), g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    const e = 1 - feather;
+    gr.addColorStop(0, `rgba(255,236,196,${core})`);
+    gr.addColorStop(Math.max(0, e - 0.12), `rgba(246,214,156,${0.75})`);
+    gr.addColorStop(Math.max(0.01, e - 0.02), `rgba(240,200,135,${rim})`);
+    gr.addColorStop(Math.min(0.99, e + feather * 0.35), `rgba(236,196,130,${rim * 0.35})`);
+    gr.addColorStop(1, 'rgba(236,196,130,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return c;
+  };
+  sp.sharp = disc(0.10, 0.95, 0.9);
+  sp.mid = disc(0.32, 0.8, 0.75);
+  sp.soft = (() => {
+    const c = mk(128, 128), g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(250,224,176,0.65)'); gr.addColorStop(0.45, 'rgba(240,206,150,0.35)');
+    gr.addColorStop(1, 'rgba(240,206,150,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); return c;
+  })();
+  sp.glint = (() => {
+    const c = mk(128, 128), g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gr.addColorStop(0, 'rgba(255,253,245,1)'); gr.addColorStop(0.18, 'rgba(255,232,190,0.85)');
+    gr.addColorStop(0.5, 'rgba(240,196,140,0.25)'); gr.addColorStop(1, 'rgba(240,196,140,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+    g.globalCompositeOperation = 'lighter'; g.fillStyle = 'rgba(255,245,225,0.5)';
+    g.fillRect(8, 63, 112, 2); g.fillRect(63, 8, 2, 112);
+    return c;
+  })();
+  G.sprites = sp;
+
+  // Film grain tiles
+  if (!buildSprites.grain) {
+    buildSprites.grain = [];
+    for (let k = 0; k < 4; k++) {
+      const c = mk(256, 256), g = c.getContext('2d'), im = g.createImageData(256, 256);
+      for (let i = 0; i < im.data.length; i += 4) {
+        const v = 128 + (Math.random() + Math.random() + Math.random() - 1.5) * 120;
+        im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255;
+      }
+      g.putImageData(im, 0, 0); buildSprites.grain.push(c);
+    }
+  }
+  G.grain = buildSprites.grain.map(c => ctx.createPattern(c, 'repeat'));
+
+  // Petal gradients (unit space)
+  const pf = ctx.createLinearGradient(-1, -1, 1, 1);
+  pf.addColorStop(0, '#f6d6c6'); pf.addColorStop(0.45, '#e3ab95'); pf.addColorStop(1, '#c4806a');
+  const pb = ctx.createLinearGradient(-1, -1, 1, 1);
+  pb.addColorStop(0, '#e9b9a4'); pb.addColorStop(0.5, '#cf8f79'); pb.addColorStop(1, '#a9654f');
+  G.petalFront = pf; G.petalBack = pb;
+  const petal = new Path2D();
+  petal.moveTo(0, -1);
+  petal.bezierCurveTo(0.85, -0.85, 0.85, 0.45, 0.08, 1);
+  petal.quadraticCurveTo(0, 0.9, -0.08, 1);
+  petal.bezierCurveTo(-0.85, 0.45, -0.85, -0.85, 0, -1);
+  G.petalPath = petal;
+  const vein = new Path2D(); vein.moveTo(0, -0.7); vein.quadraticCurveTo(0.08, 0.1, 0, 0.85);
+  G.petalVein = vein;
+}
+
+/* ---------- typography layers ---------- */
+function buildText() {
+  const T = {};
+  // EYANA
+  let fs = S * (portrait ? 0.235 : 0.205);
+  ctx.font = `${fs}px ${F_SCRIPT}`;
+  let m = ctx.measureText(NAME_FIRST);
+  const maxW = G.archW * 0.86;
+  const vis = (m.actualBoundingBoxLeft || 0) + (m.actualBoundingBoxRight || m.width);
+  if (vis > maxW) { fs *= maxW / vis; ctx.font = `${fs}px ${F_SCRIPT}`; m = ctx.measureText(NAME_FIRST); }
+  const left = m.actualBoundingBoxLeft || 0, right = m.actualBoundingBoxRight || m.width;
+  const asc = m.actualBoundingBoxAscent || fs * 0.8, desc = m.actualBoundingBoxDescent || fs * 0.25;
+  const pad = fs * 0.22;
+  const w = Math.ceil(left + right + pad * 2), h = Math.ceil(asc + desc + pad * 2);
+  const ox = pad + left, oy = pad + asc;
+
+  const fill = mk(w, h), fg = fill.getContext('2d');
+  fg.font = `${fs}px ${F_SCRIPT}`; fg.textBaseline = 'alphabetic';
+  const gr = fg.createLinearGradient(0, oy - asc, w * 0.15, oy + desc);
+  gr.addColorStop(0, '#d9ae84'); gr.addColorStop(0.35, '#b97c5c');
+  gr.addColorStop(0.55, '#e7bfa0'); gr.addColorStop(0.75, '#a96a4f'); gr.addColorStop(1, '#c79068');
+  fg.shadowColor = 'rgba(110, 66, 40, 0.30)'; fg.shadowBlur = fs * 0.035; fg.shadowOffsetY = fs * 0.014;
+  fg.fillStyle = gr; fg.fillText(NAME_FIRST, ox, oy);
+  fg.shadowColor = 'transparent';
+  // fine highlight edge
+  fg.globalCompositeOperation = 'source-atop';
+  const hl = fg.createLinearGradient(0, oy - asc, 0, oy);
+  hl.addColorStop(0, 'rgba(255,240,220,0.35)'); hl.addColorStop(0.5, 'rgba(255,240,220,0)');
+  fg.fillStyle = hl; fg.fillRect(0, 0, w, h);
+
+  const stroke = mk(w, h), sg = stroke.getContext('2d');
+  sg.font = `${fs}px ${F_SCRIPT}`; sg.textBaseline = 'alphabetic';
+  sg.lineWidth = Math.max(1.2, fs * 0.009); sg.lineJoin = 'round';
+  sg.strokeStyle = 'rgba(196, 140, 96, 0.95)';
+  sg.shadowColor = 'rgba(232, 190, 140, 0.8)'; sg.shadowBlur = fs * 0.02;
+  sg.strokeText(NAME_FIRST, ox, oy);
+
+  T.ey = { fs, w, h, fill, stroke, work: mk(w, h), work2: mk(w, h), asc, desc };
+
+  // Vertical layout of the title block
+  const yE = CY + G.archH * (portrait ? 0.045 : 0.055);
+  T.yE = yE;
+  T.eyX = CX - w / 2; T.eyY = yE - h / 2;
+
+  // MARIAM
+  const fm = fs * 0.255;
+  T.fm = fm;
+  T.yM = yE + fs * 0.62 + fm * 0.35;
+  ctx.font = `500 ${fm}px ${F_SERIF}`;
+  T.mLetters = [...NAME_SECOND].map(ch => ({ ch, w: ctx.measureText(ch).width }));
+  const mg = ctx.createLinearGradient(0, T.yM - fm, 0, T.yM);
+  mg.addColorStop(0, '#a27c5c'); mg.addColorStop(0.5, '#7f5d45'); mg.addColorStop(1, '#a5795a');
+  T.mGrad = mg;
+
+  // Tagline
+  const ft = fs * 0.15;
+  T.ft = ft;
+  T.yT = yE - fs * 0.66;
+  ctx.font = `italic 300 ${ft}px ${F_SERIF}`;
+  T.tLetters = [...TAGLINE].map(ch => ({ ch, w: ctx.measureText(ch).width }));
+
+  // Divider
+  T.yD = T.yM + fm * 1.0;
+  G.T = T;
+}
+
+/* ---------- particles (deterministic over time) ---------- */
+function buildParticles() {
+  const rnd = mulberry32(777);
+  const nB = portrait ? 78 : 72;
+  G.bokeh = [];
+  for (let i = 0; i < nB; i++) {
+    const z = Math.pow(rnd(), 1.4);   // 0 far .. 1 near
+    let type, size, alpha;
+    if (z > 0.82) { type = 'soft'; size = S * (0.07 + rnd() * 0.07); alpha = 0.22 + rnd() * 0.18; }
+    else if (z > 0.45) { type = 'mid'; size = S * (0.018 + rnd() * 0.026); alpha = 0.32 + rnd() * 0.25; }
+    else { type = 'sharp'; size = S * (0.005 + rnd() * 0.009); alpha = 0.45 + rnd() * 0.4; }
+    G.bokeh.push({ x0: rnd(), y0: rnd(), z, type, size, alpha,
+      speed: lerp(0.010, 0.045, z) * (0.7 + rnd() * 0.6),
+      sway: (0.004 + rnd() * 0.012), sf: 0.15 + rnd() * 0.35, ph: rnd() * 6.28, tw: 0.6 + rnd() * 1.6 });
+  }
+  G.bokeh.sort((a, b) => a.z - b.z);
+
+  const nP = portrait ? 46 : 40;
+  G.petals = [];
+  for (let i = 0; i < nP; i++) {
+    const z = rnd();
+    G.petals.push({
+      start: 9.85 + Math.pow(rnd(), 0.9) * 3.6,
+      x0: rnd(), z,
+      size: S * (0.010 + z * 0.016) * (0.85 + rnd() * 0.3),
+      speed: H * (0.11 + z * 0.10) * (0.85 + rnd() * 0.3),
+      sway: S * (0.02 + rnd() * 0.035), sf: 0.4 + rnd() * 0.6, ph: rnd() * 6.28,
+      rot0: rnd() * 6.28, rs: (rnd() - 0.5) * 2.2, flip: 1.2 + rnd() * 2.2, fph: rnd() * 6.28,
+    });
+  }
+  G.petals.sort((a, b) => a.z - b.z);
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+let STATIC_BG = false; // GIF mode: hold camera & silk still so frames compress well
+function camera(t) {
+  if (STATIC_BG) return 1.02;
+  // subtle push-in for the first 10s, then a gentle pull-out to the title card
+  return 1 + 0.06 * E_INOUT(clamp(t / 9.8)) - 0.075 * E_INOUT(clamp((t - 10) / 4.6));
+}
+
+function drawBackground(t, cam) {
+  const k = 1 + (cam - 1) * 0.35;
+  ctx.save();
+  ctx.translate(CX, CY); ctx.scale(k, k); ctx.translate(-CX, -CY);
+
+  // base silk gradient: ivory -> champagne -> dusty blush
+  const base = ctx.createLinearGradient(0, 0, W, H);
+  base.addColorStop(0, '#fbf5ec');
+  base.addColorStop(0.42, '#f3e3cb');
+  base.addColorStop(0.75, '#efd4c8');
+  base.addColorStop(1, '#e8c7bd');
+  ctx.fillStyle = base; ctx.fillRect(-W * 0.1, -H * 0.1, W * 1.2, H * 1.2);
+
+  // drifting blush & champagne glows
+  const glow = (x, y, rad, c) => {
+    const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+    g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g; ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
+  };
+  glow(W * (0.22 + 0.04 * Math.sin(t * 0.21)), H * (0.25 + 0.03 * Math.cos(t * 0.17)), S * 0.9, 'rgba(255,250,240,0.55)');
+  glow(W * (0.82 + 0.03 * Math.cos(t * 0.19)), H * (0.78 + 0.04 * Math.sin(t * 0.15)), S * 0.85, 'rgba(226,170,160,0.22)');
+  glow(CX, CY, S * 0.6, 'rgba(255,246,232,0.45)');
+
+  // silk folds: soft diagonal sheen bands
+  ctx.globalCompositeOperation = 'soft-light';
+  for (let i = 0; i < 4; i++) {
+    const ang = -0.55 + i * 0.12;
+    const dx = Math.cos(ang), dy = Math.sin(ang);
+    const off = (i - 1.5) * S * 0.45 + Math.sin(t * (0.18 + i * 0.05) + i * 1.7) * S * 0.08;
+    const mx = CX + -dy * off, my = CY + dx * off;
+    const span = S * (0.35 + i * 0.05);
+    const g = ctx.createLinearGradient(mx + dy * span, my - dx * span, mx - dy * span, my + dx * span);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(0.38, 'rgba(170,115,95,0.12)');
+    g.addColorStop(0.5, 'rgba(255,255,255,0.75)');
+    g.addColorStop(0.6, 'rgba(255,248,236,0.25)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(-W * 0.1, -H * 0.1, W * 1.2, H * 1.2);
+  }
+  ctx.restore();
+}
+
+function drawBokeh(t, cam, intensity, layerMin, layerMax) {
+  const sp = G.sprites;
+  for (const b of G.bokeh) {
+    if (b.z < layerMin || b.z >= layerMax) continue;
+    if (STATIC_BG && b.type === 'soft') continue; // big soft discs repaint large areas every frame
+    const yy = ((b.y0 - b.speed * t) % 1.25 + 1.25) % 1.25 - 0.12;
+    const xx = b.x0 + Math.sin(t * b.sf + b.ph) * b.sway;
+    const pk = 1 + (cam - 1) * (0.6 + b.z * 1.8);   // depth parallax
+    const x = CX + (xx * W - CX) * pk, y = CY + (yy * H - CY) * pk;
+    const tw = 0.75 + 0.25 * Math.sin(t * b.tw + b.ph * 2);
+    const a = b.alpha * tw * intensity;
+    if (a < 0.01) continue;
+    const s = b.size * pk;
+    ctx.globalAlpha = a;
+    ctx.drawImage(sp[b.type], x - s / 2, y - s / 2, s, s);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function drawTracked(letters, x, y, tracking, alphaFn, dyFn, blurFn) {
+  const total = letters.reduce((a, l) => a + l.w, 0) + tracking * (letters.length - 1);
+  let cx = x - total / 2;
+  letters.forEach((l, i) => {
+    const a = alphaFn ? alphaFn(i) : 1;
+    if (a > 0.003) {
+      ctx.globalAlpha = a;
+      const bl = blurFn ? blurFn(i) : 0;
+      if (bl > 0.3) ctx.filter = `blur(${bl.toFixed(1)}px)`;
+      ctx.fillText(l.ch, cx, y + (dyFn ? dyFn(i) : 0));
+      if (bl > 0.3) ctx.filter = 'none';
+    }
+    cx += l.w + tracking;
+  });
+  ctx.globalAlpha = 1;
+  return total;
+}
+
+function revealMask(gctx, src, w, h, ex, feather) {
+  gctx.globalCompositeOperation = 'copy';
+  gctx.drawImage(src, 0, 0);
+  gctx.globalCompositeOperation = 'destination-in';
+  // slightly tilted soft edge, like a pen sweeping across the line
+  const vx = 1, vy = -0.22, n = Math.hypot(vx, vy);
+  const ux = vx / n, uy = vy / n, cy = h / 2;
+  const g = gctx.createLinearGradient(ex - feather * ux, cy - feather * uy, ex, cy);
+  g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+  gctx.fillStyle = g; gctx.fillRect(0, 0, w, h);
+  gctx.globalCompositeOperation = 'source-over';
+}
+
+function drawTitle(t) {
+  const T = G.T, ey = T.ey;
+
+  /* --- tagline --- */
+  const pT = seg(t, 3.9, 5.3, E_OUT);
+  if (pT > 0) {
+    ctx.save();
+    ctx.font = `italic 300 ${T.ft}px ${F_SERIF}`;
+    ctx.fillStyle = '#7d5e4a';
+    ctx.textBaseline = 'alphabetic';
+    const fade = 1 - 0.12 * seg(t, 10, 13);
+    drawTracked(T.tLetters, CX, T.yT + (1 - pT) * T.ft * 0.6, T.ft * (0.14 + 0.12 * (1 - pT)),
+      i => clamp(pT * 1.4 - i * 0.02) * 0.92 * fade);
+    ctx.restore();
+  }
+
+  /* --- EYANA: calligraphic stroke + fill reveal + rose-gold shimmer --- */
+  const pS = seg(t, 5.9, 7.75, E_PEN);    // outline pen leads
+  const pF = seg(t, 6.2, 8.15, E_PEN);    // ink fill follows
+  if (pS > 0) {
+    const feather = ey.h * 0.35;
+    const span = ey.w + feather * 2 + ey.h * 0.25;
+    const exS = -feather + pS * span, exF = -feather + pF * span;
+
+    const sc = 1.035 - 0.035 * seg(t, 6, 9, E_OUT);
+    ctx.save();
+    ctx.translate(CX, T.yE); ctx.scale(sc, sc); ctx.translate(-CX, -T.yE);
+
+    // outline layer
+    const w1 = ey.work.getContext('2d');
+    revealMask(w1, ey.stroke, ey.w, ey.h, exS, feather * 0.5);
+    ctx.globalAlpha = 0.9 - 0.45 * seg(t, 8.2, 9.5);
+    ctx.drawImage(ey.work, T.eyX, T.eyY);
+    ctx.globalAlpha = 1;
+
+    // fill layer
+    if (pF > 0) {
+      const w2 = ey.work2.getContext('2d');
+      revealMask(w2, ey.fill, ey.w, ey.h, exF, feather);
+      // passing rose-gold light shimmer
+      const pSh = seg(t, 7.35, 8.95, E_INOUT);
+      if (pSh > 0 && pSh < 1) {
+        w2.globalCompositeOperation = 'source-atop';
+        const bx = lerp(-ey.w * 0.35, ey.w * 1.35, pSh), bw = ey.w * 0.16;
+        const g = w2.createLinearGradient(bx - bw, ey.h, bx + bw, 0);
+        g.addColorStop(0, 'rgba(255,225,205,0)');
+        g.addColorStop(0.42, 'rgba(255,214,190,0.55)');
+        g.addColorStop(0.5, 'rgba(255,250,240,0.95)');
+        g.addColorStop(0.58, 'rgba(255,214,190,0.55)');
+        g.addColorStop(1, 'rgba(255,225,205,0)');
+        w2.fillStyle = g; w2.fillRect(0, 0, ey.w, ey.h);
+        w2.globalCompositeOperation = 'source-over';
+      }
+      ctx.drawImage(ey.work2, T.eyX, T.eyY);
+    }
+
+    // glowing pen nib travelling with the outline
+    if (pS > 0 && pS < 1) {
+      const a = Math.sin(Math.PI * pS);
+      const nx = T.eyX + clamp(exS - feather * 0.25, 0, ey.w);
+      const ny = T.yE + Math.sin(exS / ey.h * 7.5) * ey.h * 0.18 - ey.h * 0.04;
+      const s = S * 0.055;
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = 0.9 * a;
+      ctx.drawImage(G.sprites.glint, nx - s / 2, ny - s / 2, s, s);
+      ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    }
+    ctx.restore();
+  }
+
+  /* --- MARIAM rising beneath, 0.8s after Eyana settles --- */
+  const M0 = 8.95;
+  const pM = seg(t, M0, M0 + 1.7, E_OUT);
+  if (pM > 0) {
+    ctx.save();
+    ctx.font = `500 ${T.fm}px ${F_SERIF}`;
+    ctx.fillStyle = T.mGrad;
+    ctx.textBaseline = 'alphabetic';
+    const n = T.mLetters.length;
+    const li = i => seg(t, M0 + i * 0.075, M0 + i * 0.075 + 1.25, E_OUT);
+    drawTracked(T.mLetters, CX, T.yM, T.fm * (0.55 + 0.45 * (1 - pM)),
+      i => li(i),
+      i => (1 - li(i)) * T.fm * 0.75,
+      i => (1 - li(i)) * T.fm * 0.12);
+    ctx.restore();
+  }
+
+  /* --- divider flourish for the final card --- */
+  const pD = seg(t, 10.3, 11.8, E_INOUT);
+  if (pD > 0) {
+    ctx.save();
+    const y = T.yD, gap = T.fm * 0.45, len = T.fm * 2.1 * pD;
+    ctx.strokeStyle = G.goldV; ctx.lineWidth = Math.max(1, S * 0.0012); ctx.lineCap = 'round';
+    ctx.globalAlpha = 0.9;
+    ctx.beginPath();
+    ctx.moveTo(CX - gap, y); ctx.lineTo(CX - gap - len, y);
+    ctx.moveTo(CX + gap, y); ctx.lineTo(CX + gap + len, y);
+    ctx.stroke();
+    const d = T.fm * 0.13 * E_OUT(clamp(pD * 1.6));
+    ctx.fillStyle = '#c49a66';
+    ctx.beginPath(); ctx.moveTo(CX, y - d); ctx.lineTo(CX + d * 0.8, y); ctx.lineTo(CX, y + d); ctx.lineTo(CX - d * 0.8, y); ctx.closePath(); ctx.fill();
+    if (pD > 0.9) {
+      const a = (pD - 0.9) / 0.1;
+      ctx.globalAlpha = a;
+      for (const sx of [-1, 1]) { ctx.beginPath(); ctx.arc(CX + sx * (gap + len + T.fm * 0.14), y, T.fm * 0.035, 0, Math.PI * 2); ctx.fill(); }
+    }
+    ctx.restore();
+  }
+}
+
+function drawPetals(t) {
+  for (const p of G.petals) {
+    const dt = t - p.start;
+    if (dt < 0) continue;
+    const y = -p.size * 3 + p.speed * dt;
+    if (y > H + p.size * 3) continue;
+    const x = p.x0 * W + Math.sin(dt * p.sf + p.ph) * p.sway + dt * S * 0.012;
+    const rot = p.rot0 + dt * p.rs + Math.sin(dt * 1.3 + p.ph) * 0.4;
+    const fl = Math.cos(dt * p.flip + p.fph);
+    const a = clamp(dt / 0.6) * (0.55 + 0.45 * p.z);
+    ctx.save();
+    ctx.translate(x, y); ctx.rotate(rot);
+    ctx.scale(p.size, p.size * (0.25 + 0.75 * Math.abs(fl)));
+    ctx.globalAlpha = a;
+    ctx.fillStyle = fl >= 0 ? G.petalFront : G.petalBack;
+    ctx.fill(G.petalPath);
+    ctx.globalAlpha = a * 0.35;
+    ctx.lineWidth = 0.05; ctx.strokeStyle = '#fff3ea';
+    ctx.stroke(G.petalVein);
+    ctx.restore();
+  }
+}
+
+let grainIdx = 0;
+let GRAIN_ALPHA = 0.075;
+function render(t) {
+  if (!G) { ctx.fillStyle = '#f6ede2'; ctx.fillRect(0, 0, W, H); return; }
+  t = clamp(t, 0, DUR);
+  const cam = camera(t);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.globalAlpha = 1; ctx.filter = 'none';
+
+  drawBackground(STATIC_BG ? 6 : t, cam);
+
+  const bokehI = seg(t, 0, 3.2, E_SOFT) * (1 - 0.25 * seg(t, 11, 15));
+  drawBokeh(t, cam, bokehI, 0, 0.82);  // far / mid layer behind the title
+
+  // camera-space content
+  ctx.save();
+  ctx.translate(CX, CY); ctx.scale(cam, cam); ctx.translate(-CX, -CY);
+
+  // soft halo behind the title block
+  const halo = seg(t, 2.5, 7, E_SOFT);
+  if (halo > 0) {
+    const g = ctx.createRadialGradient(CX, G.T.yE, 0, CX, G.T.yE, G.archW * 0.62);
+    g.addColorStop(0, `rgba(255,250,242,${0.55 * halo})`); g.addColorStop(1, 'rgba(255,250,242,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+
+  // botanical arch
+  if (t >= G.archDone) ctx.drawImage(G.archCache, 0, 0);
+  else drawArchTo(ctx, t);
+
+  // pen glints at the growing vine heads
+  if (t > ARCH_T0 && t < ARCH_T1 + 0.1) {
+    const p = seg(t, ARCH_T0, ARCH_T1, E_INOUT);
+    const a = Math.sin(Math.PI * clamp((t - ARCH_T0) / (ARCH_T1 + 0.1 - ARCH_T0)));
+    ctx.globalCompositeOperation = 'screen';
+    for (const v of G.mainVines) {
+      const [hx, hy] = headOf(v, p), s = S * 0.05;
+      ctx.globalAlpha = 0.85 * a;
+      ctx.drawImage(G.sprites.glint, hx - s / 2, hy - s / 2, s, s);
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  }
+
+  drawTitle(t);
+  ctx.restore();
+
+  // passing rose-gold light sweep across the frame during the shimmer
+  const sw = seg(t, 7.2, 9.2, E_INOUT);
+  if (sw > 0 && sw < 1) {
+    const bx = lerp(-W * 0.3, W * 1.3, sw), bw = S * 0.5;
+    const g = ctx.createLinearGradient(bx - bw, H, bx + bw, 0);
+    const a = Math.sin(Math.PI * sw) * 0.22;
+    g.addColorStop(0, 'rgba(255,220,200,0)'); g.addColorStop(0.5, `rgba(255,226,206,${a})`); g.addColorStop(1, 'rgba(255,220,200,0)');
+    ctx.globalCompositeOperation = 'screen';
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  // falling rose-gold petals
+  if (t > 9.8) drawPetals(t);
+
+  // near, out-of-focus bokeh in front (depth of field)
+  drawBokeh(t, cam, bokehI * 0.85, 0.82, 1.01);
+
+  // vignette
+  const vg = ctx.createRadialGradient(CX, CY, S * 0.35, CX, CY, Math.hypot(W, H) * 0.62);
+  vg.addColorStop(0, 'rgba(120,80,55,0)'); vg.addColorStop(1, 'rgba(120,80,55,0.26)');
+  ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+
+  // film grain
+  ctx.save();
+  ctx.globalCompositeOperation = 'overlay';
+  ctx.globalAlpha = GRAIN_ALPHA;
+  grainIdx = (grainIdx + 1) % G.grain.length;
+  ctx.fillStyle = G.grain[grainIdx];
+  ctx.translate((Math.random() * 256) | 0, (Math.random() * 256) | 0);
+  ctx.fillRect(-256, -256, W + 512, H + 512);
+  ctx.restore();
+
+  // warm atmospheric fade-in
+  const fin = 1 - seg(t, 0, 2.9, E_SOFT);
+  if (fin > 0.001) {
+    ctx.fillStyle = `rgba(36, 24, 18, ${fin})`;
+    ctx.fillRect(0, 0, W, H);
+    const g = ctx.createRadialGradient(CX, CY, 0, CX, CY, S * 0.7);
+    g.addColorStop(0, `rgba(255,214,160,${0.25 * Math.sin(Math.PI * clamp(t / 2.9))})`); g.addColorStop(1, 'rgba(255,214,160,0)');
+    ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'source-over';
+  }
+}
+
+function renderStill() { render(state.ended || !state.started ? DUR : state.t); }
+
+/* =========================================================
+   AUDIO — synthesized music box, pads & chimes (Web Audio)
+   ========================================================= */
+const A = { ctx: null, muted: false, session: null };
+const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
+
+function initAudio(given) {
+  if (A.ctx && !given) return A.ctx;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC && !given) return null;
+  const ac = given || new AC({ latencyHint: 'interactive' });
+  A.ctx = ac;
+  const master = ac.createGain(); master.gain.value = 0.85;
+  const comp = ac.createDynamicsCompressor();
+  comp.threshold.value = -16; comp.knee.value = 12; comp.ratio.value = 3; comp.attack.value = 0.008; comp.release.value = 0.35;
+  master.connect(comp);
+  const monitor = ac.createGain(); monitor.gain.value = A.muted ? 0 : 1;
+  comp.connect(monitor); monitor.connect(ac.destination);
+  if (ac.createMediaStreamDestination) { A.recDest = ac.createMediaStreamDestination(); comp.connect(A.recDest); }
+
+  // reverb
+  const rev = ac.createConvolver();
+  const len = Math.floor(ac.sampleRate * 4.5), buf = ac.createBuffer(2, len, ac.sampleRate);
+  for (let ch = 0; ch < 2; ch++) {
+    const d = buf.getChannelData(ch);
+    for (let i = 0; i < len; i++) { const x = i / len; d[i] = (Math.random() * 2 - 1) * Math.pow(1 - x, 3.2) * (x < 0.004 ? x / 0.004 : 1); }
+  }
+  rev.buffer = buf;
+  const revIn = ac.createGain(); const revOut = ac.createGain(); revOut.gain.value = 0.85;
+  revIn.connect(rev); rev.connect(revOut); revOut.connect(master);
+
+  // airy ping-pong-ish delay
+  const dlIn = ac.createGain();
+  const dl = ac.createDelay(1.5); dl.delayTime.value = 0.375;
+  const fb = ac.createGain(); fb.gain.value = 0.34;
+  const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 3400;
+  const dlOut = ac.createGain(); dlOut.gain.value = 0.32;
+  dlIn.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(dlOut); dlOut.connect(master); dlOut.connect(revIn);
+
+  Object.assign(A, { master, monitor, revIn, dlIn });
+  return ac;
+}
+
+function setMuted(m) {
+  A.muted = m;
+  if (A.ctx) A.monitor.gain.setTargetAtTime(m ? 0 : 1, A.ctx.currentTime, 0.04);
+  updateMuteIcon();
+}
+
+function stopSession() {
+  const s = A.session; if (!s || !A.ctx) return;
+  const now = A.ctx.currentTime;
+  for (const g of [s.out, s.rev, s.dly]) { g.gain.cancelScheduledValues(now); g.gain.setValueAtTime(g.gain.value, now); g.gain.linearRampToValueAtTime(0, now + 0.12); }
+  const nodes = s.nodes;
+  setTimeout(() => { for (const n of nodes) { try { n.stop(); } catch (e) {} } try { s.out.disconnect(); s.rev.disconnect(); s.dly.disconnect(); } catch (e) {} }, 300);
+  A.session = null;
+}
+
+function startSession(T0) {
+  stopSession();
+  const ac = A.ctx;
+  const s = { T0, nodes: [], out: ac.createGain(), rev: ac.createGain(), dly: ac.createGain() };
+  s.out.connect(A.master); s.rev.connect(A.revIn); s.dly.connect(A.dlIn);
+  // gentle tail fade so the end of the video resolves cleanly
+  for (const g of [s.out, s.rev, s.dly]) { g.gain.setValueAtTime(1, T0 + 13.8); g.gain.linearRampToValueAtTime(0.0001, T0 + 15.15); }
+  A.session = s;
+
+  const panner = p => { if (ac.createStereoPanner) { const n = ac.createStereoPanner(); n.pan.value = p; return n; } return ac.createGain(); };
+
+  // music-box tine: fundamental + bright inharmonic partials, fast attack, long ring
+  const chime = (time, midi, vel, decay = 2.6, pan = 0, revAmt = 0.55, dlyAmt = 0.22) => {
+    const when = T0 + time, f = mtof(midi);
+    const vg = ac.createGain();
+    const pn = panner(pan);
+    vg.connect(pn); pn.connect(s.out);
+    const rs = ac.createGain(); rs.gain.value = revAmt; vg.connect(rs); rs.connect(s.rev);
+    const ds = ac.createGain(); ds.gain.value = dlyAmt; vg.connect(ds); ds.connect(s.dly);
+    const parts = [[1, 1, 1], [1.0028, 0.35, 0.9], [2, 0.2, 0.5], [3, 0.06, 0.3], [5.43, 0.07, 0.11], [8.9, 0.025, 0.05]];
+    for (const [ratio, amp, dm] of parts) {
+      const fr = f * ratio; if (fr > 16000) continue;
+      const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = fr;
+      const g = ac.createGain();
+      const end = when + Math.max(0.08, decay * dm);
+      g.gain.setValueAtTime(0, when);
+      g.gain.linearRampToValueAtTime(amp * vel * 0.32, when + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, end);
+      o.connect(g); g.connect(vg);
+      o.start(when); o.stop(end + 0.05);
+      s.nodes.push(o);
+    }
+  };
+
+  // warm ambient pad
+  const pad = (t0, t1, midis, level, att = 2.2, rel = 2.0) => {
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100; lp.Q.value = 0.4;
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0, T0 + t0);
+    g.gain.linearRampToValueAtTime(level, T0 + t0 + att);
+    g.gain.setValueAtTime(level, T0 + t1 - rel);
+    g.gain.linearRampToValueAtTime(0, T0 + t1);
+    lp.connect(g); g.connect(s.out);
+    const rs = ac.createGain(); rs.gain.value = 0.7; g.connect(rs); rs.connect(s.rev);
+    const lfo = ac.createOscillator(); lfo.frequency.value = 0.12;
+    const lg = ac.createGain(); lg.gain.value = 260; lfo.connect(lg); lg.connect(lp.frequency);
+    lfo.start(T0 + t0); lfo.stop(T0 + t1 + 0.1); s.nodes.push(lfo);
+    midis.forEach((m, i) => {
+      for (const det of [-7, 6]) {
+        const o = ac.createOscillator(); o.type = i === 0 ? 'sine' : 'triangle';
+        o.frequency.value = mtof(m); o.detune.value = det;
+        o.connect(lp); o.start(T0 + t0); o.stop(T0 + t1 + 0.1); s.nodes.push(o);
+      }
+    });
+  };
+
+  // noise swell (air rising into the reveal)
+  const swell = (t0, t1, peak, f0, f1) => {
+    const len = Math.floor(ac.sampleRate * (t1 - t0 + 0.6));
+    const b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(); src.buffer = b;
+    const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 0.9;
+    bp.frequency.setValueAtTime(f0, T0 + t0); bp.frequency.exponentialRampToValueAtTime(f1, T0 + t1);
+    const g = ac.createGain();
+    g.gain.setValueAtTime(0.0001, T0 + t0);
+    g.gain.exponentialRampToValueAtTime(peak, T0 + t1);
+    g.gain.exponentialRampToValueAtTime(0.0001, T0 + t1 + 0.45);
+    src.connect(bp); bp.connect(g); g.connect(s.out);
+    const rs = ac.createGain(); rs.gain.value = 0.8; g.connect(rs); rs.connect(s.rev);
+    src.start(T0 + t0); src.stop(T0 + t1 + 0.6); s.nodes.push(src);
+  };
+
+  // soft low bloom
+  const bloom = (time, midi, level, decay) => {
+    for (const [r, a] of [[1, 1], [2, 0.3]]) {
+      const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = mtof(midi) * r;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0, T0 + time);
+      g.gain.linearRampToValueAtTime(level * a, T0 + time + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, T0 + time + decay);
+      o.connect(g); g.connect(s.out);
+      const rs = ac.createGain(); rs.gain.value = 0.4; g.connect(rs); rs.connect(s.rev);
+      o.start(T0 + time); o.stop(T0 + time + decay + 0.05); s.nodes.push(o);
+    }
+  };
+
+  // ----- score (D major pentatonic) -----
+  // D5 74, E5 76, F#5 78, A5 81, B5 83, D6 86, E6 88, F#6 90, A6 93, B6 95, D7 98, E7 100
+  pad(0.0, 6.9, [50, 57, 64, 66], 0.030, 2.6, 1.6);       // Dadd9
+  pad(5.6, 11.0, [55, 62, 69, 71], 0.028, 1.4, 1.6);      // G6/9
+  pad(9.8, 15.2, [50, 57, 66, 69, 76], 0.028, 1.6, 1.8);  // D(add9) resolve
+
+  // 0–3s: sparse, distant music box
+  chime(0.55, 81, 0.45, 3.2, -0.3); chime(1.35, 78, 0.38, 3.0, 0.25);
+  chime(2.10, 86, 0.42, 3.2, -0.15); chime(2.75, 83, 0.34, 3.0, 0.3);
+
+  // 3–6s: arpeggio rising as the arch draws itself
+  [74, 78, 81, 83, 86, 88, 90, 93].forEach((m, i) => chime(3.0 + i * 0.33, m, 0.32 + i * 0.03, 2.6, i % 2 ? 0.35 : -0.35, 0.5, 0.25));
+  chime(4.05, 98, 0.22, 3.6, 0.1, 0.8, 0.3);           // tagline sparkle
+  swell(4.3, 5.95, 0.12, 380, 5200);                    // air rising into the reveal
+
+  // 6s: the reveal — bell chord + low bloom
+  bloom(6.0, 38, 0.28, 3.8);
+  chime(6.0, 74, 0.8, 5.0, 0); chime(6.0, 81, 0.6, 5.0, -0.2); chime(6.01, 86, 0.7, 5.4, 0.2);
+  chime(6.02, 90, 0.5, 5.4, -0.35); chime(6.03, 93, 0.42, 5.4, 0.35);
+  // cascade following the calligraphy pen
+  [98, 95, 93, 90, 88, 86, 83, 81].forEach((m, i) => chime(6.38 + i * 0.21, m, 0.34 - i * 0.02, 2.8, Math.sin(i * 1.3) * 0.5, 0.6, 0.3));
+  // rose-gold shimmer glissando
+  [100, 98, 95, 93, 90, 88].forEach((m, i) => chime(7.4 + i * 0.065, m, 0.17, 2.2, 0.6 - i * 0.24, 0.8, 0.35));
+
+  // 8.95s: MARIAM rises — warm low chime
+  bloom(8.95, 45, 0.16, 3.2);
+  chime(8.95, 62, 0.55, 4.6, -0.1, 0.5, 0.15); chime(8.95, 69, 0.42, 4.6, 0.1, 0.5, 0.15);
+  chime(9.25, 78, 0.34, 3.6, 0.25); chime(9.6, 81, 0.3, 3.6, -0.25); chime(9.95, 86, 0.28, 3.8, 0.1);
+
+  // 10–15s: petals fall — descending sparkle, then resolution
+  [95, 93, 90, 88, 86, 83, 81, 78, 76, 74].forEach((m, i) => chime(10.3 + i * 0.27, m, 0.28 - i * 0.012, 2.8, Math.cos(i * 1.7) * 0.55, 0.65, 0.3));
+  chime(13.0, 62, 0.4, 4.0, 0); chime(13.0, 69, 0.32, 4.0, -0.15); chime(13.02, 74, 0.36, 4.0, 0.15);
+  chime(13.05, 78, 0.28, 4.0, -0.3); chime(13.1, 86, 0.24, 4.0, 0.3);
+}
+
+/* =========================================================
+   PLAYBACK
+   ========================================================= */
+const state = { playing: false, started: false, ended: false, t: 0, startPerf: 0, raf: 0, recording: false, onEnd: null };
+
+async function play(onEnd) {
+  await fontsPromise;
+  const ac = initAudio();
+  if (ac && ac.state !== 'running') { try { await ac.resume(); } catch (e) {} }
+  cancelAnimationFrame(state.raf);
+  const lead = 0.08; // seconds — lets audio scheduling get ahead of visuals
+  if (ac) startSession(ac.currentTime + lead);
+  state.startPerf = performance.now() + lead * 1000;
+  state.playing = true; state.started = true; state.ended = false; state.t = 0;
+  state.onEnd = onEnd || null;
+  render(0);
+  updatePlayUI();
+  scheduleHide(700);
+  const loop = now => {
+    if (!state.playing) return;
+    const t = (now - state.startPerf) / 1000;
+    state.t = clamp(t, 0, DUR);
+    render(state.t);
+    prog.style.width = (state.t / DUR * 100).toFixed(2) + '%';
+    if (state.recording) recTxt.textContent = `Recording ${state.t.toFixed(1)}s / ${DUR}s`;
+    if (t >= DUR) { finish(); return; }
+    state.raf = requestAnimationFrame(loop);
+  };
+  state.raf = requestAnimationFrame(loop);
+}
+
+function finish() {
+  state.playing = false; state.ended = true; state.t = DUR;
+  render(DUR);
+  prog.style.width = '100%';
+  updatePlayUI();
+  const cb = state.onEnd; state.onEnd = null;
+  if (cb) cb(); else showBar();
+}
+
+/* =========================================================
+   RECORDING / EXPORT
+   ========================================================= */
+function pickMime() {
+  if (!window.MediaRecorder) return null;
+  const list = [
+    ['video/mp4;codecs="avc1.640028,mp4a.40.2"', 'mp4'],
+    ['video/mp4;codecs="avc1.42E01F,mp4a.40.2"', 'mp4'],
+    ['video/mp4;codecs=avc1,mp4a', 'mp4'],
+    ['video/mp4;codecs=avc1', 'mp4'],
+    ['video/webm;codecs=vp9,opus', 'webm'],
+    ['video/webm;codecs=vp8,opus', 'webm'],
+    ['video/webm', 'webm'],
+  ];
+  for (const [m, ext] of list) { try { if (MediaRecorder.isTypeSupported(m)) return { mime: m, ext }; } catch (e) {} }
+  return { mime: '', ext: 'webm' };
+}
+const FORMAT = pickMime();
+
+async function record() {
+  if (state.recording) return;
+  if (!FORMAT || !cvs.captureStream) { toast('Video recording is not supported in this browser. Try Chrome, Edge or Firefox.'); return; }
+  await fontsPromise;
+  const ac = initAudio();
+  if (ac && ac.state !== 'running') { try { await ac.resume(); } catch (e) {} }
+
+  render(0);
+  const vStream = cvs.captureStream(FPS);
+  const tracks = [...vStream.getVideoTracks()];
+  if (A.recDest) tracks.push(...A.recDest.stream.getAudioTracks());
+  const stream = new MediaStream(tracks);
+
+  let rec;
+  const opts = { videoBitsPerSecond: portrait ? 14_000_000 : 16_000_000, audioBitsPerSecond: 192_000 };
+  if (FORMAT.mime) opts.mimeType = FORMAT.mime;
+  try { rec = new MediaRecorder(stream, opts); }
+  catch (e) { try { rec = new MediaRecorder(stream); } catch (e2) { toast('Could not start the recorder: ' + e2.message); return; } }
+
+  const chunks = [];
+  rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  rec.onstop = () => {
+    vStream.getTracks().forEach(t => t.stop());
+    const type = rec.mimeType || FORMAT.mime || 'video/webm';
+    const ext = type.includes('mp4') ? 'mp4' : 'webm';
+    const blob = new Blob(chunks, { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `Ezin-Serah-${portrait ? '9x16' : '16x9'}.${ext}`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    state.recording = false;
+    recPill.classList.remove('on');
+    document.body.classList.remove('cursor-hidden');
+    setDisabled(false);
+    showBar();
+    toast(`Saved ${a.download} (${(blob.size / 1048576).toFixed(1)} MB)`);
+  };
+
+  state.recording = true;
+  setDisabled(true);
+  hideBar(true);
+  recPill.classList.add('on');
+  document.body.classList.add('cursor-hidden');
+  rec.start(250);
+  // tiny pre-roll so the first frame is captured cleanly
+  setTimeout(() => play(() => setTimeout(() => { try { rec.requestData(); } catch (e) {} rec.stop(); }, 250)), 120);
+}
+
+/* =========================================================
+   UI
+   ========================================================= */
+const bar = document.getElementById('bar');
+const playBtn = document.getElementById('playBtn'), playLbl = document.getElementById('playLbl'), playIco = document.getElementById('playIco');
+const ar169 = document.getElementById('ar169'), ar916 = document.getElementById('ar916');
+const muteBtn = document.getElementById('muteBtn'), muteIco = document.getElementById('muteIco');
+const dlBtn = document.getElementById('dlBtn'), fmtEl = document.getElementById('fmt');
+const prog = document.getElementById('prog');
+const recPill = document.getElementById('rec'), recTxt = document.getElementById('recTxt');
+const toastEl = document.getElementById('toast');
+
+fmtEl.textContent = FORMAT ? `(.${FORMAT.ext})` : '(unsupported)';
+
+function updatePlayUI() {
+  const replay = state.playing || state.ended;
+  playLbl.textContent = replay ? 'Replay' : 'Play';
+  playIco.innerHTML = replay
+    ? '<path d="M12 5a7 7 0 1 1-6.6 4.7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M4.2 4.2v5.6h5.6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'
+    : '<path d="M7 4.5v15l13-7.5z"/>';
+}
+function updateMuteIcon() {
+  muteBtn.setAttribute('aria-pressed', String(A.muted));
+  muteBtn.title = A.muted ? 'Unmute (exported video still includes music)' : 'Mute (exported video still includes music)';
+  muteIco.innerHTML = A.muted
+    ? '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>'
+    : '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>';
+}
+function setDisabled(d) { [playBtn, ar169, ar916, dlBtn].forEach(b => b.disabled = d); }
+
+let hideTimer = 0;
+function showBar() {
+  if (state.recording) return;
+  bar.classList.remove('hidden');
+  document.body.classList.remove('cursor-hidden');
+  scheduleHide(2200);
+}
+function hideBar(force) {
+  clearTimeout(hideTimer);
+  if (force || state.playing) { bar.classList.add('hidden'); if (state.playing) document.body.classList.add('cursor-hidden'); }
+}
+function scheduleHide(ms) {
+  clearTimeout(hideTimer);
+  if (state.playing || state.recording) hideTimer = setTimeout(() => hideBar(), ms);
+}
+['mousemove', 'touchstart', 'pointerdown'].forEach(ev => addEventListener(ev, () => { if (!state.recording) showBar(); }, { passive: true }));
+bar.addEventListener('mouseenter', () => clearTimeout(hideTimer));
+bar.addEventListener('mouseleave', () => scheduleHide(1200));
+
+let toastTimer = 0;
+function toast(msg) {
+  toastEl.textContent = msg; toastEl.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove('show'), 4200);
+}
+
+playBtn.addEventListener('click', () => { if (!state.recording) play(); });
+ar169.addEventListener('click', () => chooseAspect('landscape'));
+ar916.addEventListener('click', () => chooseAspect('portrait'));
+function chooseAspect(a) {
+  if (state.recording) return;
+  ar169.setAttribute('aria-pressed', String(a === 'landscape'));
+  ar916.setAttribute('aria-pressed', String(a === 'portrait'));
+  setAspect(a);
+}
+muteBtn.addEventListener('click', () => setMuted(!A.muted));
+dlBtn.addEventListener('click', record);
+addEventListener('keydown', e => {
+  if (e.code === 'Space' && !state.recording) { e.preventDefault(); play(); }
+  else if (e.key === 'm' || e.key === 'M') setMuted(!A.muted);
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && state.recording) toast('Keep this tab visible while recording — browsers pause hidden tabs.');
+});
+
+/* =========================================================
+   BOOT
+   ========================================================= */
+const fontsPromise = (async () => {
+  try {
+    await Promise.race([
+      Promise.all([
+        document.fonts.load(`200px "Great Vibes"`, NAME_FIRST),
+        document.fonts.load(`200px "Alex Brush"`, NAME_FIRST),
+        document.fonts.load(`500 60px "Cormorant Garamond"`, NAME_SECOND),
+        document.fonts.load(`italic 300 40px "Cormorant Garamond"`, TAGLINE),
+      ]),
+      new Promise(r => setTimeout(r, 5000)),
+    ]);
+    await document.fonts.ready;
+  } catch (e) { /* fall back to system fonts */ }
+  fontsReady = true;
+  build();
+  if (!state.playing) render(state.started ? state.t : DUR);
+})();
+
+updatePlayUI();
+updateMuteIcon();
+setAspect({ '9x16': 'portrait', '1x1': 'square' }[new URLSearchParams(location.search).get('ar')] || 'landscape');
+if (portrait) { ar169.setAttribute('aria-pressed', 'false'); ar916.setAttribute('aria-pressed', 'true'); }
+
+// offline export hook (frame-accurate rendering + offline audio mixdown)
+window.__reveal = {
+  ready: fontsPromise,
+  setAspect: a => chooseAspect(a),
+  render: t => render(t),
+  setGrain: a => { GRAIN_ALPHA = a; },
+  setStatic: on => { STATIC_BG = on; },
+  async audioWav(sr = 48000) {
+    const off = new OfflineAudioContext(2, Math.ceil(sr * (DUR + 0.5)), sr);
+    const saved = { ...A }; A.ctx = null; A.muted = false;
+    initAudio(off); startSession(0.02);
+    const buf = await off.startRendering();
+    Object.keys(A).forEach(k => delete A[k]); Object.assign(A, saved);
+    const n = buf.length, out = new DataView(new ArrayBuffer(44 + n * 4));
+    const w = (o, str) => [...str].forEach((c, i) => out.setUint8(o + i, c.charCodeAt(0)));
+    w(0, 'RIFF'); out.setUint32(4, 36 + n * 4, true); w(8, 'WAVEfmt '); out.setUint32(16, 16, true);
+    out.setUint16(20, 1, true); out.setUint16(22, 2, true); out.setUint32(24, sr, true); out.setUint32(28, sr * 4, true);
+    out.setUint16(32, 4, true); out.setUint16(34, 16, true); w(36, 'data'); out.setUint32(40, n * 4, true);
+    const L = buf.getChannelData(0), R = buf.getChannelData(1);
+    for (let i = 0; i < n; i++) { out.setInt16(44 + i * 4, clamp(L[i], -1, 1) * 32767, true); out.setInt16(46 + i * 4, clamp(R[i], -1, 1) * 32767, true); }
+    let bin = ''; const u8 = new Uint8Array(out.buffer);
+    for (let i = 0; i < u8.length; i += 0x8000) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000));
+    return btoa(bin);
+  },
+};
+
+// debug / thumbnail hook: ?t=7.5 renders a still at that time
+const qt = parseFloat(new URLSearchParams(location.search).get('t'));
+if (!isNaN(qt)) fontsPromise.then(() => { state.started = true; state.t = qt; render(qt); });
+})();
+</script>
+</body>
+</html>
